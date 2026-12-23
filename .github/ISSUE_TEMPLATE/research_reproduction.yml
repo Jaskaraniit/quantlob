@@ -1,0 +1,15 @@
+name: Research reproduction
+description: You ran an experiment again, and it agreed or did not
+labels: [research]
+body:
+  - type: input
+    attributes: { label: Experiment, placeholder: "MM-2026-0138" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Output of the command, description: "python -m quantlob reproduce ID", render: text }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Hash of your data, description: "python -m quantlob catalog, or data/normalized/*.json" }
+  - type: input
+    attributes: { label: "Engine version, compiler and processor" }
+    validations: { required: true }

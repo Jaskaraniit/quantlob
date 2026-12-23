@@ -1,0 +1,15 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: "And what you expected. Please attach no market data and no credentials." }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: How to reproduce it, placeholder: "python -m quantlob ..." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Version, description: "Footer of the terminal, or the answer of /health", placeholder: "1.0.0, commit ..., engine ..." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: System, placeholder: "Ubuntu 24.04, Python 3.13, GCC 13" }

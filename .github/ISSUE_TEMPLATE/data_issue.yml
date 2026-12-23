@@ -1,0 +1,12 @@
+name: Data issue
+description: A source cannot be read, or a quality check looks wrong
+labels: [data]
+body:
+  - type: markdown
+    attributes: { value: "Please do not attach files or excerpts of licensed market data. Dates, symbols, counts and messages of the program are enough." }
+  - type: input
+    attributes: { label: "Source, day and symbol", placeholder: "Nasdaq ITCH, 2025-12-12, MSFT" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What is wrong, description: "Message of the program, or which check fails with which count", render: text }
+    validations: { required: true }

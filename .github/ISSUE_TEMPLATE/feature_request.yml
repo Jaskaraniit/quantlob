@@ -1,0 +1,11 @@
+name: Feature request
+description: A question that QUANTLOB cannot answer yet
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: Which question should it answer, description: "The question comes first; the feature follows from it." }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: How would the answer be checked }
+  - type: textarea
+    attributes: { label: What you do today instead }

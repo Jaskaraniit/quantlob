@@ -1,0 +1,53 @@
+# The website and the container have to build, start, answer and stop.
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+jobs:
+  site:
+    name: Website in a browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install -r requirements.txt && make -j4
+      - run: python scripts/build_site.py --static --out build/site
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node tests/public.test.js
+  container:
+    name: Container
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, with the tests that need no exchange data
+        run: docker build --build-arg COMMIT=${GITHUB_SHA::12} -t quantlob .
+      - name: Start it as in docker-compose.yml, ask it, stop it
+        run: |
+          docker run -d --name q --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 1g -p 8080:8080 quantlob
+          for i in $(seq 40); do curl -fs localhost:8080/health && break; sleep 0.5; done
+          echo
+          test "$(curl -s localhost:8080/health | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["status"], d["execution"], d["mode"], d["commit"])')" = "ok PAPER ONLY public, read-only ${GITHUB_SHA::12}"
+          for p in / /terminal/ /docs/ /research.html; do test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080$p)" = 200; done
+          for p in live/start live/command order session/discard; do test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -d '{}' localhost:8080/api/$p)" = 403; done
+          docker exec q id -u | grep -q 10001
+          docker stats --no-stream q
+          time docker stop -t 10 q
+          test "$(docker inspect -f '{{.State.ExitCode}}' q)" = 0
+          docker logs q

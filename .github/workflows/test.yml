@@ -1,0 +1,76 @@
+# Fast checks on every push and pull request. Needs no exchange data; tests that do are skipped and counted.
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+env:
+  PYTHONPATH: python
+  OMP_NUM_THREADS: 1
+jobs:
+  python:
+    name: engine and Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Compile the engine
+        run: make -j4
+      - name: Make the synthetic market and its study
+        run: python -m quantlob demo --no-serve
+      - name: Unit and integration tests
+        run: python -m pytest -q -rs -p no:cacheprovider tests
+      - name: No way to send a real order
+        run: python -m quantlob safety
+      - name: Examples
+        run: |
+          python examples/first_simulation.py
+          python examples/custom_strategy.py
+  engine:
+    name: C++ with sanitizers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: make -j4 && ./build/bench 200000
+      - run: make -j4 asan
+  types:
+    name: JavaScript types
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes -p typescript@5.9 tsc --noEmit --allowJs --checkJs --target es2023 --lib es2023,dom,dom.iterable --strict false python/quantlob/terminal/static/*.js
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Search the complete history with gitleaks
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --no-banner --verbose

@@ -1,0 +1,33 @@
+# A tag vX.Y.Z becomes a release only when tests and builds pass and version, citation and changelog agree with it.
+name: release
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+permissions:
+  contents: write
+jobs:
+  tests:
+    uses: ./.github/workflows/test.yml
+  build:
+    uses: ./.github/workflows/build.yml
+  release:
+    needs: [tests, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version, citation and changelog agree with the tag
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -q "__version__ = \"$v\"" python/quantlob/__init__.py
+          grep -q "^version: $v$" CITATION.cff
+          grep -q "^## $v$" CHANGELOG.md
+      - name: Notes from changelog, benchmarks and data policy
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v h="## $v" '$0 == h {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          { echo; echo "## Benchmarks"; echo; awk '/^\| Measure \| MSFT/ {on=1} on && !/^\|/ {exit} on' BENCHMARKS.md; echo; echo "One thread on a shared cloud computer. Conditions and full-system numbers: [BENCHMARKS.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/BENCHMARKS.md)."; echo; echo "## Data"; echo; echo "No market data of an exchange are included. The synthetic market needs none. For studies on real data see [data/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/data/README.md)."; } >> notes.md
+          cat notes.md
+      - run: gh release create "$GITHUB_REF_NAME" --title "QUANTLOB $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

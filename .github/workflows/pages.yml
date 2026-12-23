@@ -1,0 +1,34 @@
+# The public website: landing page, documentation, and the terminal with the synthetic market and published statistics.
+name: website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: website
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt && make -j4
+      - run: python scripts/build_site.py --static --out build/site
+      - name: Nothing of an exchange, no secret, nothing private
+        run: python -m pytest -q -p no:cacheprovider tests/test_public.py
+      - name: Publish on the branch gh-pages, without history
+        run: |
+          cd build/site
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Website of ${GITHUB_SHA::12}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
