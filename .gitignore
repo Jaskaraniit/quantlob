@@ -1,0 +1,67 @@
+# secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+.netrc
+
+# market data: nothing an exchange or vendor owns may be committed (data/README.md)
+data/*
+!data/README.md
+tests/fixtures/
+*.npy
+*.npz
+*.pcap
+*.gz
+*.zip
+*.zst
+LOBSTER_SampleFile_*
+*_message_*.csv
+*_orderbook_*.csv
+
+# made by the programs, again and again
+/demo/
+/terminal/
+results/*
+!results/published/
+!results/benchmark.json
+!results/comparison.json
+!results/livebench.json
+!results/safety.json
+!results/tests.json
+!results/validation.json
+experiments/*
+!experiments/MM-*/
+!experiments/test_lock.json
+experiments/MM-*/*
+!experiments/MM-*/experiment.json
+
+# builds and tools
+build/
+dist/
+*.so
+*.o
+*.egg-info/
+__pycache__/
+*.pyc
+.pytest_cache/
+.cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+package-lock.json
+.venv/
+venv/
+
+# leftovers
+*.log
+*.tmp
+*.swp
+*.bak
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

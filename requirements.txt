@@ -1,0 +1,8 @@
+markdown
+matplotlib
+numpy
+pandas
+pybind11
+pytest
+scipy
+websockets

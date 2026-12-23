@@ -1,0 +1,7 @@
+# The engine version is a hash over the source files, so line endings have to be the same on every system.
+* text=auto eol=lf
+*.webp binary
+*.pdf binary
+*.png binary
+results/published/*.json linguist-generated
+experiments/** linguist-generated
