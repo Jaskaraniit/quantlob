@@ -1,0 +1,1 @@
+QL.doc("about",{"version":"1.0.0","commit":"8b845aa33010","built":"2026-12-23 23:42 UTC","engine":"378cc1541d6d","data":"df6b9bfdd4de","links":{"github":"https://github.com/Jaskaraniit/quantlob","site":"https://jaskaraniit.github.io/quantlob/"},"static":true});

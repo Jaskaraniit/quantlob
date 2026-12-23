@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live data and paper trading, QUANTLOB</title>
+<meta name="description" content="Market microstructure research: order book replay, queue position, latency, fills, model validation and paper trading. No real orders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Crect width='17' height='17' fill='%23090a0a'/%3E%3Cpath d='M1 3h9M1 6h6M1 9h4' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M16 14H7M16 11h-6M16 8h-4' stroke='%23e76624' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="bar"><a class="brand" href="../index.html"><svg viewBox="0 0 17 17" width="20" height="20" aria-hidden="true"><path d="M1 3h9M1 6h6M1 9h4" stroke="#338ced" stroke-width="2"/><path d="M16 14H7M16 11h-6M16 8h-4" stroke="#e76624" stroke-width="2"/></svg>QUANTLOB</a><nav aria-label="Main"><a href="../terminal/index.html">Terminal</a><a href="../docs/index.html">Documentation</a><a href="../research.html">Research</a><a href="../docs/architecture.html">Architecture</a><a href="https://github.com/Jaskaraniit/quantlob">GitHub</a></nav></header>
+<div class="doc"><nav class="menu" aria-label="Documentation"><h2>Start</h2><ul><li><a href="getting-started.html">Getting started</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="data.html">Data</a></li></ul><h2>Models</h2><ul><li><a href="order-book.html">Order book</a></li><li><a href="queue-model.html">Queue model</a></li><li><a href="latency-model.html">Latency model</a></li><li><a href="execution.html">Execution</a></li><li><a href="strategies.html">Strategies</a></li></ul><h2>Research</h2><ul><li><a href="research.html">Research report</a></li><li><a href="results.html">All results</a></li><li><a href="audit.html">Screens and model check</a></li><li><a href="verification.html">Verification</a></li><li><a href="reproducibility.html">Reproducibility</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul><h2>Operation</h2><ul><li><a href="live.html" aria-current=page>Live data</a></li><li><a href="paper.html">Paper trading</a></li><li><a href="deployment.html">Deployment</a></li><li><a href="limitations.html">Limitations</a></li></ul></nav><main id="content" class="text"><h1 id="live-data-and-paper-trading">Live data and paper trading</h1>
+<p>QUANTLOB works in three modes. The switch is in the header, and the line below it always says what kind of data you see and what happens to orders.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Data</th>
+<th>Orders</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REPLAY</td>
+<td>recorded sessions, also your own live recordings</td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>LIVE</td>
+<td>a running market</td>
+<td>none: strategies only decide</td>
+</tr>
+<tr>
+<td>PAPER</td>
+<td>a running market</td>
+<td>simulated, never sent</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>There is no real trading in this version, and no switch that turns it on.</strong> The live package reads no key, no account and no password. It only knows public market data, by <code>GET</code> and by subscription. The list of requests the page can make has no order entry in it, and a test fails if one appears (<code>test_nothing_can_send_an_order_to_an_exchange</code>).</p>
+<p><code>python -m quantlob safety</code> searches the complete source code, Python, C++, JavaScript and tests, for four things: addresses that are not public market data, network calls in the wrong place or with a body, the words of order entry, and keys. Its answer is <code>REAL ORDER SUBMISSION = IMPOSSIBLE</code> or a list of files and lines. The search itself is tested with files that must be found. Another test runs strategies and orders by hand on a connection that writes down every byte that leaves: subscriptions to public channels, nothing else. The result is on the Checks screen.</p>
+<h2 id="start">Start</h2>
+<pre><code class="language-bash">python -m quantlob serve
+</code></pre>
+<p>Open http://127.0.0.1:8765 and choose LIVE or PAPER. The published copy of the terminal cannot do this; live data need the local server.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Exchange</th>
+<th>Markets</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bitstamp</td>
+<td>BTCUSD, ETHUSD</td>
+<td>every order, with a chained sequence number. Queue places follow from the arrival order</td>
+</tr>
+<tr>
+<td>Binance.US</td>
+<td>BTCUSDT, ETHUSDT</td>
+<td>the size per price in steps of 100 ms, and every trade. Queue places are ESTIMATED</td>
+</tr>
+<tr>
+<td>Nasdaq TotalView-ITCH</td>
+<td>the 15 stocks</td>
+<td>nothing: <code>DATA SOURCE NOT CONFIGURED</code>. The feed needs a license. The interface exists, and it refuses to start instead of showing invented data</td>
+</tr>
+</tbody>
+</table></div>
+<p>Binance decides by location who may use which of its sites. Where Binance.com serves you, set <code>QUANTLOB_BINANCE=com</code> before you start the server.</p>
+<h2 id="what-happens-to-a-message">What happens to a message</h2>
+<pre><code>WebSocket ─► connection manager ─► decoder ─► sequence check ─► normalizer ─► order book ─► features, flow windows ─► strategy ─► paper orders
+             ping, silence,         bad text    gap, duplicate,   canonical                    (C++, the engine of the studies)        queue, latency,
+             back-off, resubscribe  is counted  stale, late       events                                                               fees, limits, P&amp;L
+                    └────────────── raw messages, with their receive time ──────────────► recorder
+</code></pre>
+<p>The order book, features, strategies and the simulator are the same C++ code that runs the historical studies. That code only learned to take the market in pieces. All 198 stored experiments and the golden record give the same bytes as before (<code>python -m quantlob prove</code>).</p>
+<p>One connection per exchange carries all its markets. One thread does all the work. A market needs no process of its own.</p>
+<h2 id="when-something-is-wrong">When something is wrong</h2>
+<p>A strategy only acts on a book that is known to be right.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>What happens</th>
+<th>What the system does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Message missing (Bitstamp: the chain breaks; Binance: update numbers do not continue)</td>
+<td><code>RESYNC REQUIRED</code></td>
+</tr>
+<tr>
+<td>Message cannot be read, or has broken fields</td>
+<td><code>RESYNC REQUIRED</code>: it may have been a change of the book</td>
+</tr>
+<tr>
+<td>Message arrives twice</td>
+<td>ignored and counted</td>
+</tr>
+<tr>
+<td>No message for 5 s (Binance: 10 s)</td>
+<td><code>STALE MARKET DATA</code>. When data return, the book is taken again, because nobody knows what was missed</td>
+</tr>
+<tr>
+<td>Line lost, no answer to a ping, no message for 30 s</td>
+<td>reconnect after 0.5, 1, 2, 4 ... 30 s, subscribe again, take the book again</td>
+</tr>
+<tr>
+<td>Exchange announces a restart</td>
+<td>reconnect at once</td>
+</tr>
+</tbody>
+</table></div>
+<p>| Paper loss limit reached | <code>HALTED</code>: orders cancelled, position closed, a new start is needed |</p>
+<p>Each of the problems of the feed does the same to a strategy: <strong>stop, cancel all simulated orders, wait.</strong> Then: new snapshot, book valid, feed healthy. Only then may the strategy go on, and only by itself if "Resume after a resync" was chosen. What a person stopped stays stopped.</p>
+<p><strong>Taking the book again.</strong> Messages are buffered first. Then a complete book is requested over HTTPS. It is only accepted if it fits to the buffer without a hole: Bitstamp's book must be newer than the first buffered message, and Binance's <code>lastUpdateId</code> must lie inside the buffered updates. Buffered messages from before the snapshot are dropped, the others are applied. A CLEAR event marks the place on the tape. A snapshot that does not fit is refused and asked for again, slower each time.</p>
+<p><strong>Audits.</strong> 30 seconds after the start, and then every 10 minutes, the exchange is asked for its complete book. The two are compared order by order. The result is on the Feed Health screen.</p>
+<h2 id="alerts-and-health">Alerts and health</h2>
+<p>The server looks at every market once a second, also when no page is open. What it sees is kept as one row per second: messages, events, age of the newest message, delay beyond the fastest message, processing, gaps, duplicates, unreadable messages, resyncs, silence, connection. Feed Health draws it as lanes on one time axis; a click shows the market of that moment.</p>
+<p>An alert is one episode, not one line per second. It opens when a condition has lasted, keeps its worst value, and closes when the condition is over. If it returns soon, it is the same alert, counted.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Alert</th>
+<th>Condition</th>
+<th>What the system does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connection lost, stale data, book uncertain</td>
+<td>see the table above</td>
+<td>stops strategies, cancels simulated orders, takes the book again</td>
+</tr>
+<tr>
+<td>Book differs from the exchange</td>
+<td>an audit found a difference</td>
+<td>records it; nothing is stopped</td>
+</tr>
+<tr>
+<td>Feed delay spike</td>
+<td>400 ms beyond the fastest message of the last ten minutes, for 2 s</td>
+<td>nothing: paper orders keep the delay they were started with</td>
+</tr>
+<tr>
+<td>Processing spike</td>
+<td>250 ms from receipt to done</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>Abnormal spread, abnormal volatility</td>
+<td>6 and 4 times the usual value of the last 20 minutes, and 1.5 times its 99% quantile, for some seconds</td>
+<td>nothing: strategies quote by their own rules</td>
+</tr>
+<tr>
+<td>Inventory near its limit, paper loss</td>
+<td>95% of the position limit, 50% of the loss limit</td>
+<td>the engine itself refuses orders at the limit, and halts at the loss limit</td>
+</tr>
+<tr>
+<td>Strategy halted</td>
+<td>loss limit reached</td>
+<td>orders cancelled, position closed</td>
+</tr>
+<tr>
+<td>Queue anomaly</td>
+<td>an order behind more than the level holds, or behind less than nothing</td>
+<td>nothing: this should be impossible</td>
+</tr>
+<tr>
+<td>Fill model off</td>
+<td>15 points between forecast and outcome, beyond chance</td>
+<td>nothing: the model stays as the study fitted it</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rules stand in <code>live/alerts.py</code> and <code>live/monitor.py</code>. None of this enters the tape: a test runs a session with and without it and gets the same bytes.</p>
+<h2 id="is-the-paper-account-what-was-validated">Is the paper account what was validated?</h2>
+<p>A strategy that starts with "frozen in the study" gets a deployment record: study, experiment, data hash, engine, both configurations, and every value that is different with the reason why it may be. Only circumstances may differ: delay, fees, queue model, limits, the size of an order. <strong>Any other difference stops the start.</strong> The Deployment screen shows the chain and sets the result of the locked test next to what the account does now. With fewer than 30 fills it says that an average describes single trades. Settings measured on the running session are called NOT A VALIDATED CONFIGURATION.</p>
+<p>Once a minute the models of the study are held against the last ten minutes of the market: probability of a fill, value of a fill, volatility, queue, signals, spread. Nothing is fitted there. On price-level data only spread, volatility and signals can be judged, because nobody can see there whether an order would have been filled.</p>
+<h2 id="clocks">Clocks</h2>
+<p>The exchange's clock and the computer's clock are never mixed. Books, features, strategies and paper orders run on exchange time only. Receive times are stored next to the events and used for delays.</p>
+<p>The difference of the clocks cannot be measured exactly from outside. It is given as an interval: a message cannot arrive before it was sent (lower bound), and an answer to a time request cannot be older than the request (upper bound). Bitstamp answers no time requests, so its upper bound is unknown, and the estimate rests on half a round trip.</p>
+<h2 id="delays">Delays</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Delay</th>
+<th>How it is known</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exchange stamp to receipt</td>
+<td>MEASURED, contains the difference of the clocks</td>
+</tr>
+<tr>
+<td>Exchange to us</td>
+<td>ESTIMATED: the same, corrected with the estimated offset</td>
+</tr>
+<tr>
+<td>Decoding, waiting, normalizing, book, analytics, strategy, recording</td>
+<td>MEASURED per message or batch</td>
+</tr>
+<tr>
+<td>Server to page, drawing</td>
+<td>MEASURED in the page</td>
+</tr>
+<tr>
+<td>Our orders to the exchange</td>
+<td><strong>MODELED.</strong> No order was ever sent, so no round trip of an order was ever measured</td>
+</tr>
+</tbody>
+</table></div>
+<p>A paper strategy started with "from this connection" uses the measured feed delay and processing time, half a ping for the way to the exchange, and 1 ms for the matching engine.</p>
+<h2 id="paper-trading">Paper trading</h2>
+<ul>
+<li><strong>Fills</strong> follow the rules of the studies: price-time priority, orders ahead must trade or leave first, partial fills, late cancels, rejected post-only orders, fees, impact of aggressive orders.</li>
+<li><strong>Queue models.</strong> FIFO needs order-level data and is only offered on Bitstamp. On Binance the choice is depletion, conservative or probabilistic, all marked ESTIMATED.</li>
+<li><strong>Fill chance and waiting time</strong> are ESTIMATED everywhere: from the size ahead and the recent rate of trades and cancels.</li>
+<li><strong>Settings.</strong> "Frozen in the study" uses what the historical study of that market chose before its locked test. "Measured on this session" uses the untuned baseline of all studies, with units measured on the last minutes. It needs two minutes of data. Neither is a promise: the studies found no robust edge on any market.</li>
+<li><strong>Limits:</strong> inventory, order size, position value, open orders, daily loss, quotes per second, messages per second. The loss limit ends in <code>PAPER STRATEGY HALTED</code>, which cannot be resumed.</li>
+<li><strong>■ STOP STRATEGY</strong> is in the header of every screen (key <code>K</code>). It cancels every simulated order on every market and ends all decisions. Market data, analytics and recordings go on.</li>
+<li><strong>Orders by hand</strong> go into the same simulator and obey the same limits.</li>
+</ul>
+<p>If the strategy decides on prices far from the market, it sends no orders. The table then shows a × next to the price. That is a rule of the studies, not a fault: at a volatility far above that of the study, the calibrated spread becomes very wide.</p>
+<h2 id="recording-replay-comparison">Recording, replay, comparison</h2>
+<p>"Record session" writes to <code>data/live/&lt;exchange&gt;_&lt;market&gt;_&lt;time&gt;/</code>:</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>raw.jsonl.gz</code></td>
+<td>every message exactly as received, with receive time, plus snapshots, openings and closings</td>
+</tr>
+<tr>
+<td><code>events.npy</code>, <code>events.json</code></td>
+<td>the normalized market tape, in the format of all historical data</td>
+</tr>
+<tr>
+<td><code>meta.npy</code></td>
+<td>receive time and sequence position of every event</td>
+</tr>
+<tr>
+<td><code>samples.npz</code></td>
+<td>what the live engine showed at every full second</td>
+</tr>
+<tr>
+<td><code>paper.json</code>, <code>paper.npz</code></td>
+<td>commands, settings, orders, fills and P&amp;L of every paper account</td>
+</tr>
+<tr>
+<td><code>session.json</code></td>
+<td>times, data quality, delays, incidents, hashes</td>
+</tr>
+</tbody>
+</table></div>
+<p>When a recording ends, the session is run again and compared:</p>
+<ol>
+<li>The raw messages go through the normalizer again. The tape must be the same, byte for byte.</li>
+<li>The tape goes through the historical engine. Mid, spread, depth, imbalance, microprice, OFI, trades and volatility must be the numbers shown live.</li>
+<li>Each paper account runs again as a plain simulation with the same commands. Orders, fills and P&amp;L must be the same, byte for byte.</li>
+</ol>
+<p>The answer is <code>REPLAY REPRODUCES THE SESSION</code> or <code>REPLAY DIFFERS</code>, with every metric that differs and its first difference: the moment, the field, the value shown live and the value replayed. Delays are not compared: they belong to the moment in which they were measured.</p>
+<p>"Replay" opens a recording in all normal screens. The session report (PDF, JSON, CSV) and the complete data set are on the Sessions screen, or:</p>
+<pre><code class="language-bash">python -m quantlob live-report &lt;session&gt;
+</code></pre>
+<p>Without a name the command lists all sessions and rescues recordings that a crash cut off; the server does the same when it starts. A rescued session has the market data up to about five seconds before the crash: the tape is made again from the raw messages and checked against what had been written. Its paper accounts are lost.</p>
+<p><strong>Put aside, not erased.</strong> Sessions can be taken out of the list after typing their name. The folder moves to <code>data/live/.trash</code> and comes back with one click. Only folders of finished recordings can be moved; the data of the studies are out of reach.</p>
+<h2 id="speed">Speed</h2>
+<p><code>python -m quantlob live-bench</code> gives 75 recorded seconds of two Bitstamp markets to the real chain, faster and faster. MEASURED on x86_64, 4 cores, Python 3.13.18, 2026-12-23 18:31 UTC:</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Speed</th>
+<th>Messages per second</th>
+<th>Delay, median / 99%, ms</th>
+<th>CPU, one core = 100%</th>
+<th>Lasts</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 times real time</td>
+<td>447</td>
+<td>0.5 / 1.3</td>
+<td>11%</td>
+<td>8.0 s</td>
+<td>keeps up</td>
+</tr>
+<tr>
+<td>10 times real time</td>
+<td>4,042</td>
+<td>0.6 / 1.9</td>
+<td>61%</td>
+<td>7.2 s</td>
+<td>keeps up</td>
+</tr>
+<tr>
+<td>30 times real time</td>
+<td>12,127</td>
+<td>1.2 / 4.8</td>
+<td>106%</td>
+<td>2.4 s</td>
+<td>keeps up</td>
+</tr>
+<tr>
+<td>60 times real time</td>
+<td>24,255</td>
+<td>2.2 / 6.8</td>
+<td>111%</td>
+<td>1.2 s</td>
+<td>keeps up</td>
+</tr>
+<tr>
+<td>100 times real time</td>
+<td>40,425</td>
+<td>6.0 / 19.6</td>
+<td>112%</td>
+<td>0.7 s</td>
+<td>keeps up</td>
+</tr>
+<tr>
+<td>150 times real time</td>
+<td>60,637</td>
+<td>31.7 / 64.1</td>
+<td>115%</td>
+<td>0.5 s</td>
+<td>falls behind</td>
+</tr>
+</tbody>
+</table></div>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Without pause</th>
+<th>Messages per second</th>
+<th>Decisions per second</th>
+<th>Peak memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one message at a time, no paper accounts per market</td>
+<td>11,719</td>
+<td>0</td>
+<td>76 MB</td>
+</tr>
+<tr>
+<td>one message at a time, 1 paper account per market</td>
+<td>10,895</td>
+<td>8,177</td>
+<td>76 MB</td>
+</tr>
+<tr>
+<td>one message at a time, 4 paper accounts per market</td>
+<td>9,648</td>
+<td>28,963</td>
+<td>83 MB</td>
+</tr>
+<tr>
+<td>one message at a time, 4 paper accounts per market, recorded</td>
+<td>4,266</td>
+<td>12,808</td>
+<td>92 MB</td>
+</tr>
+<tr>
+<td>64 messages at a time, 4 paper accounts per market, recorded</td>
+<td>32,076</td>
+<td>96,295</td>
+<td>91 MB</td>
+</tr>
+</tbody>
+</table></div>
+<p>These numbers contain health, alerts and queue counting. The limit lies between 40,000 and 60,000 messages per second on this computer; the real feeds send about 500.</p>
+<p>"Keeps up" means that there is no backlog at the end. The fast runs are short, because the recording is: they show how a burst is handled, not hours of such a load. One paper account per market runs in them, and everything is recorded.</p>
+<p>A page needs 1.6 ms from the server, 0.3 ms to update its order book and 1.4 ms to draw, ten times a second. In nine minutes on the real exchanges, four markets with twelve paper accounts used 17% of one core.</p>
+<h2 id="validation-on-the-real-exchanges">Validation on the real exchanges</h2>
+<p><strong>Version 5</strong>, 23 December 2026, 18:33 to 18:44 UTC, four markets, twelve paper accounts, recorded, with alerts, health and model checks running.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th></th>
+<th>BTCUSD, Bitstamp</th>
+<th>ETHUSD, Bitstamp</th>
+<th>BTCUSDT, Binance.US</th>
+<th>ETHUSDT, Binance.US</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Minutes recorded</td>
+<td>11.4</td>
+<td>11.4</td>
+<td>8.3</td>
+<td>8.3</td>
+</tr>
+<tr>
+<td>Messages / market events</td>
+<td>194,578 / 211,758</td>
+<td>116,832 / 122,365</td>
+<td>3,667 / 31,360</td>
+<td>3,106 / 23,537</td>
+</tr>
+<tr>
+<td>Gaps, duplicates, broken messages</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Our book against the exchange's</td>
+<td>7,663 of 7,663; 7,682 of 7,682</td>
+<td>1,889 of 1,889; 1,903 of 1,903</td>
+<td>1,910 of 1,910</td>
+<td>1,164 of 1,164</td>
+</tr>
+<tr>
+<td>Receipt to done, median / 99%</td>
+<td>1.0 / 21 ms</td>
+<td>5.7 / 88 ms</td>
+<td>84.8 / 110 ms</td>
+<td>85.4 / 110 ms</td>
+</tr>
+<tr>
+<td>Paper orders / fills</td>
+<td>3,325 / 24</td>
+<td>5,324 / 5</td>
+<td>3,209 / 228</td>
+<td>2,726 / 258</td>
+</tr>
+<tr>
+<td>Paper P&amp;L, best and worst account</td>
+<td>0.00 / -18.29</td>
+<td>0.00 / -1.92</td>
+<td>-4.64 / -35.08</td>
+<td>-3.01 / -26.54</td>
+</tr>
+<tr>
+<td>Fill within 10 s, said / observed</td>
+<td>65% / 65%</td>
+<td>77% / 73%</td>
+<td>not observable</td>
+<td>not observable</td>
+</tr>
+<tr>
+<td>Value of a fill after 1 s, ticks</td>
+<td>-482 / -399</td>
+<td>-14.6 / -12.8</td>
+<td>not observable</td>
+<td>not observable</td>
+</tr>
+<tr>
+<td>Volatility, ticks per root second</td>
+<td>229 / 333</td>
+<td>9.3 / 14.0</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Live against replay</td>
+<td>identical</td>
+<td>identical</td>
+<td>identical</td>
+<td>identical</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A real failure.</strong> After three minutes the Bitstamp line broke by itself, without a closing message. The strategies stopped and their simulated orders were cancelled, two critical alerts opened with their cause, the line was back after 1.1 seconds and a valid book 1.6 seconds later. The strategies stayed stopped, because nobody had chosen "Resume after a resync". The recording contains the break, and its replay is identical.</p>
+<p><strong>A real difference.</strong> The first comparison of BTCUSDT said <code>REPLAY DIFFERS: Trades</code>, 158 live against 157. A buy and a sell had carried the same millisecond. Live, they were two orders; the comparison counted time stamps and found one. The tape, the volumes, every paper order and every fill had been identical. The counting was corrected and has a test.</p>
+<p><strong>The models, live:</strong> fills came about as often as the study of the day before had said. On both Bitstamp markets prices moved more than the volatility estimate, as in the validation session of the coins. No account made money; the best ones did not trade. Binance.US sends its updates in groups of 100 ms, and that wait is part of its 85 ms.</p>
+<p><strong>Version 4</strong>, 23 December 2026, 12:52 to 13:02 UTC, four markets on two exchanges, twelve paper accounts, everything recorded. After six minutes the Bitstamp line was cut on purpose.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th></th>
+<th>BTCUSD, Bitstamp</th>
+<th>ETHUSD, Bitstamp</th>
+<th>BTCUSDT, Binance.US</th>
+<th>ETHUSDT, Binance.US</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Market events</td>
+<td>154,625</td>
+<td>70,903</td>
+<td>29,424</td>
+<td>18,749</td>
+</tr>
+<tr>
+<td>Sequence gaps, broken or impossible messages</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Our book against the exchange's</td>
+<td>7,589 of 7,589 orders</td>
+<td>1,893 of 1,893 orders</td>
+<td>1,514 of 1,515 levels (1)</td>
+<td>1,171 of 1,171 levels</td>
+</tr>
+<tr>
+<td>Paper orders / fills</td>
+<td>5,720 / 110</td>
+<td>11,618 / 5</td>
+<td>1,228 / 304</td>
+<td>1,828 / 187</td>
+</tr>
+<tr>
+<td>Paper P&amp;L, best and worst account, USD</td>
+<td>0.00 / -77.61</td>
+<td>0.00 / -2.96</td>
+<td>0.00 / -42.88</td>
+<td>0.00 / -27.70</td>
+</tr>
+<tr>
+<td>Live against replay</td>
+<td>identical</td>
+<td>identical</td>
+<td>identical</td>
+<td>identical</td>
+</tr>
+</tbody>
+</table></div>
+<p>(1) An order at 91,593, twice the market price. Binance's snapshot ended after 1,000 prices and never showed it. Since then the largest snapshot (5,000 prices) is used and audits only compare prices that the snapshot could show: 14 of 14 later audits were identical.</p>
+<p><strong>The cut line:</strong> strategies stopped at once and their orders were cancelled. A new line and a new book were ready and valid after 2.5 seconds, and only then did the strategies go on, because that was configured. The replay contains the interruption and reproduces it.</p>
+<p><strong>A crash:</strong> the server was killed with <code>kill -9</code> while it recorded the real feed. On the next start the recording was rescued up to the last seconds, and its replay gave the same tape as the one on the disk.</p>
+<p><strong>No account made money.</strong> The best ones did not trade. That fits the studies: with the assumed fees, no strategy has an edge on these markets. Nine minutes prove nothing either way.</p>
+<h2 id="adding-an-exchange">Adding an exchange</h2>
+<p>Subclass <code>MarketDataAdapter</code> in <code>python/quantlob/live/venues.py</code> (address, subscription texts, routing of a message to a market, address of the snapshot) and write a <code>Normalizer</code> in <code>normalize.py</code>. A normalizer must not look at a clock: it is a function of what it is told, or a recording could not be reproduced. Everything behind it is the same for all exchanges.</p>
+<p>If a later version should ever send real orders, that needs its own decision and its own design: credentials outside the code, the browser and the logs, and a separate permission. Nothing here prepares for it silently.</p><p class="src"><a href="https://github.com/Jaskaraniit/quantlob/blob/main/docs/live.md">This page on GitHub</a></p></main></div>
+<footer><div><p><b>Research and simulation.</b> Paper execution is not real execution, model assumptions are not exchange reality, and past results do not promise future ones. No real order can be sent with this software.</p>
+<p>Data on this site: a synthetic market, marked DEMO DATA, and statistics of studies on exchange data. No market data of an exchange are published here. <a href="../docs/data.html">Data policy</a></p></div>
+<dl><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>Commit</dt><dd><a href="https://github.com/Jaskaraniit/quantlob/commit/8b845aa33010">8b845aa33010</a></dd></div><div><dt>Built</dt><dd>2026-12-23 23:42 UTC</dd></div><div><dt>Engine</dt><dd>378cc1541d6d</dd></div><div><dt>Data</dt><dd>df6b9bfdd4de</dd></div></dl></footer>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paper trading, QUANTLOB</title>
+<meta name="description" content="Market microstructure research: order book replay, queue position, latency, fills, model validation and paper trading. No real orders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Crect width='17' height='17' fill='%23090a0a'/%3E%3Cpath d='M1 3h9M1 6h6M1 9h4' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M16 14H7M16 11h-6M16 8h-4' stroke='%23e76624' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="bar"><a class="brand" href="../index.html"><svg viewBox="0 0 17 17" width="20" height="20" aria-hidden="true"><path d="M1 3h9M1 6h6M1 9h4" stroke="#338ced" stroke-width="2"/><path d="M16 14H7M16 11h-6M16 8h-4" stroke="#e76624" stroke-width="2"/></svg>QUANTLOB</a><nav aria-label="Main"><a href="../terminal/index.html">Terminal</a><a href="../docs/index.html">Documentation</a><a href="../research.html">Research</a><a href="../docs/architecture.html">Architecture</a><a href="https://github.com/Jaskaraniit/quantlob">GitHub</a></nav></header>
+<div class="doc"><nav class="menu" aria-label="Documentation"><h2>Start</h2><ul><li><a href="getting-started.html">Getting started</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="data.html">Data</a></li></ul><h2>Models</h2><ul><li><a href="order-book.html">Order book</a></li><li><a href="queue-model.html">Queue model</a></li><li><a href="latency-model.html">Latency model</a></li><li><a href="execution.html">Execution</a></li><li><a href="strategies.html">Strategies</a></li></ul><h2>Research</h2><ul><li><a href="research.html">Research report</a></li><li><a href="results.html">All results</a></li><li><a href="audit.html">Screens and model check</a></li><li><a href="verification.html">Verification</a></li><li><a href="reproducibility.html">Reproducibility</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul><h2>Operation</h2><ul><li><a href="live.html">Live data</a></li><li><a href="paper.html" aria-current=page>Paper trading</a></li><li><a href="deployment.html">Deployment</a></li><li><a href="limitations.html">Limitations</a></li></ul></nav><main id="content" class="text"><h1 id="paper-trading">Paper trading</h1>
+<p>Live market data, simulated orders. <strong>A paper order never leaves the program.</strong> There is no function that could send it, no address it could go to, and no key that an exchange would accept; <code>python -m quantlob safety</code> searches the whole source code for all three.</p>
+<h2 id="start">Start</h2>
+<pre><code class="language-bash">python -m quantlob serve
+</code></pre>
+<p>Choose PAPER in the header, a market, a strategy and its limits. A strategy only starts on a book that is known to be right.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parameters</td>
+<td>"Frozen in the study": what the historical study of Bitstamp BTCUSD or ETHUSD chose before its locked test. "Measured on this session": the untuned baseline, with units from the last minutes</td>
+</tr>
+<tr>
+<td>Queue model</td>
+<td>FIFO only where single orders are visible (Bitstamp). Depletion, conservative or probabilistic on Binance.US, all ESTIMATED</td>
+</tr>
+<tr>
+<td>Delay</td>
+<td>A number of your choice, or one put together from what this connection measures. Always MODELED</td>
+</tr>
+<tr>
+<td>Fees</td>
+<td>Published tiers</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>Inventory, order size, position value, open orders, loss, quotes and messages per second</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-decides-about-a-fill">What decides about a fill</h2>
+<p>The rules of the <a href="queue-model.html">queue model</a>: recorded trades have to reach our place. Partial fills, late cancels and rejected quotes happen as in replay. The strategy knows its position only after the modelled delay.</p>
+<h2 id="safety">Safety</h2>
+<ul>
+<li>Gap, broken message, silence or lost line: every strategy stops, all simulated orders are cancelled, the book is taken again. It goes on only if that was chosen beforehand.</li>
+<li>The loss limit halts the account for good.</li>
+<li><code>K</code> or STOP STRATEGY stops every account on every market.</li>
+<li>A strategy that claims the parameters of a study has to have them. Any other difference than delay, fees, queue model, limits and size stops the start.</li>
+</ul>
+<h2 id="paper-is-not-real-execution">Paper is not real execution</h2>
+<p>A paper fill says that recorded volume would have reached our place, had nobody noticed us. Real orders move other people's orders, meet exchange rules that are not modelled, and wait on lines that are slower at the moments that matter. No paper account of the validation sessions made money, and even a profit would prove little.</p>
+<p>Alerts, recording and the comparison with the replay are described in <a href="live.html">Live data</a>.</p><p class="src"><a href="https://github.com/Jaskaraniit/quantlob/blob/main/docs/paper.md">This page on GitHub</a></p></main></div>
+<footer><div><p><b>Research and simulation.</b> Paper execution is not real execution, model assumptions are not exchange reality, and past results do not promise future ones. No real order can be sent with this software.</p>
+<p>Data on this site: a synthetic market, marked DEMO DATA, and statistics of studies on exchange data. No market data of an exchange are published here. <a href="../docs/data.html">Data policy</a></p></div>
+<dl><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>Commit</dt><dd><a href="https://github.com/Jaskaraniit/quantlob/commit/8b845aa33010">8b845aa33010</a></dd></div><div><dt>Built</dt><dd>2026-12-23 23:42 UTC</dd></div><div><dt>Engine</dt><dd>378cc1541d6d</dd></div><div><dt>Data</dt><dd>df6b9bfdd4de</dd></div></dl></footer>
+</body>
+</html>

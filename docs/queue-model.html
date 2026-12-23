@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Queue model, QUANTLOB</title>
+<meta name="description" content="Market microstructure research: order book replay, queue position, latency, fills, model validation and paper trading. No real orders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Crect width='17' height='17' fill='%23090a0a'/%3E%3Cpath d='M1 3h9M1 6h6M1 9h4' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M16 14H7M16 11h-6M16 8h-4' stroke='%23e76624' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="bar"><a class="brand" href="../index.html"><svg viewBox="0 0 17 17" width="20" height="20" aria-hidden="true"><path d="M1 3h9M1 6h6M1 9h4" stroke="#338ced" stroke-width="2"/><path d="M16 14H7M16 11h-6M16 8h-4" stroke="#e76624" stroke-width="2"/></svg>QUANTLOB</a><nav aria-label="Main"><a href="../terminal/index.html">Terminal</a><a href="../docs/index.html">Documentation</a><a href="../research.html">Research</a><a href="../docs/architecture.html">Architecture</a><a href="https://github.com/Jaskaraniit/quantlob">GitHub</a></nav></header>
+<div class="doc"><nav class="menu" aria-label="Documentation"><h2>Start</h2><ul><li><a href="getting-started.html">Getting started</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="data.html">Data</a></li></ul><h2>Models</h2><ul><li><a href="order-book.html">Order book</a></li><li><a href="queue-model.html" aria-current=page>Queue model</a></li><li><a href="latency-model.html">Latency model</a></li><li><a href="execution.html">Execution</a></li><li><a href="strategies.html">Strategies</a></li></ul><h2>Research</h2><ul><li><a href="research.html">Research report</a></li><li><a href="results.html">All results</a></li><li><a href="audit.html">Screens and model check</a></li><li><a href="verification.html">Verification</a></li><li><a href="reproducibility.html">Reproducibility</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul><h2>Operation</h2><ul><li><a href="live.html">Live data</a></li><li><a href="paper.html">Paper trading</a></li><li><a href="deployment.html">Deployment</a></li><li><a href="limitations.html">Limitations</a></li></ul></nav><main id="content" class="text"><h1 id="queue-model">Queue model</h1>
+<p>A passive order earns the spread only when it is filled, and it is filled only when everybody in front of it is gone. The queue model says how many are left.</p>
+<h2 id="place-in-the-queue">Place in the queue</h2>
+<p>Our order gets a price and an arrival number in the <em>recorded</em> queue. History is replayed unchanged. Two quantities matter: <code>ahead</code>, the size in front of us, and <code>behind</code>, the size after us. Trades take from the front. Cancels are the difficulty: a cancel in front of us helps, a cancel behind us does not, and most data do not say which it was.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>What it uses</th>
+<th>What a cancel of size <em>q</em> does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fifo</code></td>
+<td>Order-level data</td>
+<td>Removes <em>q</em> from <code>ahead</code> exactly if that order arrived before us</td>
+</tr>
+<tr>
+<td><code>probabilistic</code></td>
+<td>Sizes per price</td>
+<td>With probability <em>f</em>(ahead) / (<em>f</em>(ahead) + <em>f</em>(behind)), <em>f</em>(x) = x^p, all of it was ahead</td>
+</tr>
+<tr>
+<td><code>depletion</code></td>
+<td>Sizes per price</td>
+<td>Removes φ · <em>q</em> · ahead / (ahead + behind). φ is calibrated on order-level data</td>
+</tr>
+<tr>
+<td><code>conservative</code></td>
+<td>Sizes per price</td>
+<td>Nothing. Only trades move us forward</td>
+</tr>
+<tr>
+<td><code>naive</code></td>
+<td>Nothing</td>
+<td>There is no queue: filled on the first trade at our price. Included to measure how wrong that is</td>
+</tr>
+</tbody>
+</table></div>
+<p>No estimate may exceed the size that is publicly visible at the level.</p>
+<h2 id="when-we-are-filled">When we are filled</h2>
+<ol>
+<li><strong>Queue.</strong> An order behind us at our price trades, and nobody is ahead of us.</li>
+<li><strong>Trade-through.</strong> An order at a worse price trades, so the aggressor passed our price.</li>
+<li><strong>Crossing.</strong> An incoming limit order is priced at or through our quote.</li>
+<li><strong>Hidden.</strong> Hidden volume trades at our price while no displayed size is ahead.</li>
+</ol>
+<p>One rule stands above all of them: <strong>a trade that real orders ahead of us did not get is never ours.</strong> Nasdaq skips the first order in about 2% of executions. A simulator without this rule turned those into fills with large, false profits; <a href="results.html">All results</a> tells that story with numbers. The size of a fill is capped by the recorded volume, and partial fills keep their place.</p>
+<h2 id="what-is-known-about-its-quality">What is known about its quality</h2>
+<ul>
+<li>With order-level data the place is exact, given that others would not have reacted to our order.</li>
+<li>With sizes per price (Binance.US) every place in a queue is an <strong>estimate</strong> and is labelled so.</li>
+<li>Against the real queue ahead, the calibrated models agree on whether an order would have been filled in 97.6% to 99.9% of the cases (<a href="audit.html">Screens and model check</a>).</li>
+<li>Virtual orders lose about as much after a fill as the real orders directly in front of them.</li>
+</ul><p class="src"><a href="https://github.com/Jaskaraniit/quantlob/blob/main/docs/queue-model.md">This page on GitHub</a></p></main></div>
+<footer><div><p><b>Research and simulation.</b> Paper execution is not real execution, model assumptions are not exchange reality, and past results do not promise future ones. No real order can be sent with this software.</p>
+<p>Data on this site: a synthetic market, marked DEMO DATA, and statistics of studies on exchange data. No market data of an exchange are published here. <a href="../docs/data.html">Data policy</a></p></div>
+<dl><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>Commit</dt><dd><a href="https://github.com/Jaskaraniit/quantlob/commit/8b845aa33010">8b845aa33010</a></dd></div><div><dt>Built</dt><dd>2026-12-23 23:42 UTC</dd></div><div><dt>Engine</dt><dd>378cc1541d6d</dd></div><div><dt>Data</dt><dd>df6b9bfdd4de</dd></div></dl></footer>
+</body>
+</html>

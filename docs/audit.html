@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Audit of the terminal, QUANTLOB</title>
+<meta name="description" content="Market microstructure research: order book replay, queue position, latency, fills, model validation and paper trading. No real orders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Crect width='17' height='17' fill='%23090a0a'/%3E%3Cpath d='M1 3h9M1 6h6M1 9h4' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M16 14H7M16 11h-6M16 8h-4' stroke='%23e76624' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="bar"><a class="brand" href="../index.html"><svg viewBox="0 0 17 17" width="20" height="20" aria-hidden="true"><path d="M1 3h9M1 6h6M1 9h4" stroke="#338ced" stroke-width="2"/><path d="M16 14H7M16 11h-6M16 8h-4" stroke="#e76624" stroke-width="2"/></svg>QUANTLOB</a><nav aria-label="Main"><a href="../terminal/index.html">Terminal</a><a href="../docs/index.html">Documentation</a><a href="../research.html">Research</a><a href="../docs/architecture.html">Architecture</a><a href="https://github.com/Jaskaraniit/quantlob">GitHub</a></nav></header>
+<div class="doc"><nav class="menu" aria-label="Documentation"><h2>Start</h2><ul><li><a href="getting-started.html">Getting started</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="data.html">Data</a></li></ul><h2>Models</h2><ul><li><a href="order-book.html">Order book</a></li><li><a href="queue-model.html">Queue model</a></li><li><a href="latency-model.html">Latency model</a></li><li><a href="execution.html">Execution</a></li><li><a href="strategies.html">Strategies</a></li></ul><h2>Research</h2><ul><li><a href="research.html">Research report</a></li><li><a href="results.html">All results</a></li><li><a href="audit.html" aria-current=page>Screens and model check</a></li><li><a href="verification.html">Verification</a></li><li><a href="reproducibility.html">Reproducibility</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul><h2>Operation</h2><ul><li><a href="live.html">Live data</a></li><li><a href="paper.html">Paper trading</a></li><li><a href="deployment.html">Deployment</a></li><li><a href="limitations.html">Limitations</a></li></ul></nav><main id="content" class="text"><h1 id="audit-of-the-terminal">Audit of the terminal</h1>
+<p>Every screen of version 4 was opened on real data, looked at, used, and measured: how much of each panel is empty, what is cut off, what shows the same thing twice, what a reader has to guess. This is what was found and what became of it. The second part says for every screen of version 5 what it is for.</p>
+<h2 id="what-was-found-and-what-was-done">What was found, and what was done</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Finding in version 4</th>
+<th>What version 5 does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The first screen was a wall of tiles. It answered nothing about the market that was open</td>
+<td>The Command Center starts with the open market: eight states with their reasons, price with our orders, book, order flow, strategy state, position, P&amp;L, adverse selection, delay, and a list of what is wrong. The tiles stand below</td>
+</tr>
+<tr>
+<td>64 entries in the menu. Many answered a question that another screen answered too: once per market and once for all markets, once in replay and once live</td>
+<td>One entry per question: 47, although 12 views are new. The other view of the same question is a variant, one click away. No view was removed. A test checks that no two of the 76 state the same question</td>
+</tr>
+<tr>
+<td>Two screens for one order, Queue Position and Fill Investigation, and neither showed an order that was never filled</td>
+<td>Order Inspector: any order by number, from its creation to its P&amp;L, with its queue as second view</td>
+</tr>
+<tr>
+<td>Nobody could see why a word like "high volatility" was chosen</td>
+<td>Market State shows the value, the rule and the share of the past half hour behind every word. No rule looks ahead; a test replaces the future by noise and gets the same words</td>
+</tr>
+<tr>
+<td>Events, orders and P&amp;L were spread over six screens</td>
+<td>Event Timeline: ten lanes on one axis, from the market event to the P&amp;L. A click moves clock, order and all other screens</td>
+</tr>
+<tr>
+<td>The strategy had no visible state</td>
+<td>Nine states, derived from orders, queue and best prices, each change with its reason. A test compares them with the orders at 400 moments</td>
+</tr>
+<tr>
+<td>The models were used, but their forecasts were only checked inside the study files</td>
+<td>Model Validation, Fill Calibration and Markout Calibration hold each forecast against what happened, with intervals, on time the models had not seen. Live, the same check runs every minute</td>
+</tr>
+<tr>
+<td>The Liquidity score was a solid green block: 21,600 points on 1,000 pixels</td>
+<td>Over long windows noisy series are drawn as median and middle half of equal pieces of time</td>
+</tr>
+<tr>
+<td>Up to 86% of a panel was empty (Drawdown table, Reproduce, Lab trials, Attribution by strategy, Walk-forward table)</td>
+<td>Panels got the height of their content, or were put together. Nothing decorative was added to fill space</td>
+</tr>
+<tr>
+<td>Execution statistics stood on two screens, the Sharpe search facts on two</td>
+<td>Each number has one place</td>
+</tr>
+<tr>
+<td>"Net P&amp;L" in the header was the P&amp;L at the clock, but did not say so</td>
+<td>The Command Center says "P&amp;L at the clock", the session result stands under P&amp;L and Provenance</td>
+</tr>
+<tr>
+<td>"Adverse selection" meant two things: with and without the half spread</td>
+<td>One definition everywhere: the move of the mid within one second after the fill. With the spread it is called the value of a fill</td>
+</tr>
+<tr>
+<td>ACTUAL, ASSUMED, SCENARIO, simulation, live and real were used side by side</td>
+<td>Thirteen words with one meaning each, listed under Assumptions. Fees and delays are MODELED, places on price-level data are ESTIMATED</td>
+</tr>
+<tr>
+<td>Session, delay, queue model and strategy were in three different corners</td>
+<td>One line under the header on every screen</td>
+</tr>
+<tr>
+<td>A halted paper strategy was noticed only while somebody looked at the page</td>
+<td>The server looks once a second and raises an alert</td>
+</tr>
+<tr>
+<td>Feed problems were a list of texts</td>
+<td>One row per second of measured health, drawn as lanes; alerts with time, severity, cause, value, threshold and action</td>
+</tr>
+<tr>
+<td>"Different: 3 of 540" did not say where</td>
+<td>Replay fidelity names the first difference: moment, field, both values</td>
+</tr>
+<tr>
+<td>A paper strategy used the parameters of a study, and one had to believe it</td>
+<td>The deployment record holds both configurations and every difference with its reason. A strategy parameter that nobody validated stops the start</td>
+</tr>
+<tr>
+<td>Recordings could only be deleted by hand in the file system</td>
+<td>Put aside after typing the name, into <code>data/live/.trash</code>, and brought back with one click. Source data of the studies cannot be reached from there</td>
+</tr>
+</tbody>
+</table></div>
+<p>One helper of the old tests was made exact, no old test was changed: the recorded exchange in <code>tests/live_fixture.py</code> sometimes damaged a message of a market that the test had not subscribed to, so that a correct program failed about one time in four at that moment of the recording.</p>
+<p>The comparison of live and replay counted a buy and a sell in the same millisecond as one trade, and called a correct replay different. It happened on a real session and has a test now.</p>
+<p>Found while testing the new parts, and repaired: the search for the first difference took missing values for differences; the session panel could be overwritten by an answer that came late; the palette no longer knew the old names of screens; a panel that needed an experiment failed during a change of market.</p>
+<h2 id="what-the-model-check-says">What the model check says</h2>
+<p>22 studied sessions. The models were fitted on the training session and judged on the validation session. The locked test session was not touched, no parameter was changed, and no conclusion of a study depends on this table.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Forecast</th>
+<th>Markets where it is unbiased</th>
+<th>Too high</th>
+<th>Too low</th>
+<th>Better than always saying the average (median of the markets)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fill within 10 s</td>
+<td>5</td>
+<td>15</td>
+<td>2</td>
+<td>+3.2%</td>
+</tr>
+<tr>
+<td>Value of a fill after 1 s</td>
+<td>12</td>
+<td>4</td>
+<td>6</td>
+<td>+0.2%</td>
+</tr>
+<tr>
+<td>Spread earned at the fill (half the spread)</td>
+<td>0</td>
+<td>22</td>
+<td>0</td>
+<td>-66%</td>
+</tr>
+<tr>
+<td>Volatility of the next minute</td>
+<td>5</td>
+<td>8</td>
+<td>9</td>
+<td>+44%</td>
+</tr>
+<tr>
+<td>Queue ahead that is gone after 10 s, seen from sizes only</td>
+<td>5</td>
+<td>4</td>
+<td>13</td>
+<td>+78%</td>
+</tr>
+<tr>
+<td>Mid move after 1 s</td>
+<td>18</td>
+<td>2</td>
+<td>2</td>
+<td>+0.4%</td>
+</tr>
+<tr>
+<td>Mid move after 10 s</td>
+<td>20</td>
+<td>2</td>
+<td>0</td>
+<td>0.0%</td>
+</tr>
+<tr>
+<td>Usual spread</td>
+<td>16</td>
+<td>5</td>
+<td>1</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The fill model is well calibrated on stocks (median calibration error 1.9 percentage points) and poor on Ether (10.6 points). It hardly tells one order from another: Brier score 0.215 against 0.220 for the average alone.</li>
+<li><strong>A fill earns less than half the spread on every market.</strong> The price has often moved before the fill. Whoever expects half the spread per fill expects too much. The simulator does not use this forecast; it books what really happened.</li>
+<li>The signals are unbiased and almost worthless: they explain half a percent of the next second at best. That is why the studies end where they do.</li>
+<li>Queue models that see only sizes agree with the real queue in 97.6% to 99.9% of the orders placed at the best price.</li>
+</ul>
+<h2 id="what-every-screen-is-for">What every screen is for</h2>
+<p>The same table is in the program (<code>nav.js</code>); the question stands next to the tabs, and the SRC button of every panel names its source.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>View</th>
+<th>Question it answers</th>
+<th>Primary metric</th>
+<th>Primary picture</th>
+<th>Second</th>
+<th>What can be done</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>COMMAND: Command Center</td>
+<td>(<code>center</code>)</td>
+<td>What is going on in this market, and is anything wrong?</td>
+<td>market state and strategy state</td>
+<td>price with our orders and the book</td>
+<td>health list, all markets</td>
+<td>click a tile to change the market, a word to open its screen</td>
+<td>events, orders, checks</td>
+</tr>
+<tr>
+<td>COMMAND: Event Timeline</td>
+<td>(<code>timeline</code>)</td>
+<td>What happened, in which order, and what did it lead to?</td>
+<td>time between cause and effect</td>
+<td>ten lanes from market event to P&amp;L</td>
+<td>event list, life of the order</td>
+<td>click moves everything to that moment</td>
+<td>events and orders</td>
+</tr>
+<tr>
+<td>COMMAND: Watchlist</td>
+<td>Studied (<code>watch</code>)</td>
+<td>Which of the studied markets behaves how today?</td>
+<td>any column, sortable</td>
+<td>table with lines</td>
+<td>price, spread, flow against others</td>
+<td>sort, select</td>
+<td>one-second series and events of the session</td>
+</tr>
+<tr>
+<td>COMMAND: Watchlist</td>
+<td>Live (<code>markets</code>)</td>
+<td>Which live markets are healthy and active?</td>
+<td>events per second</td>
+<td>table with lines</td>
+<td>none</td>
+<td>open a market</td>
+<td>live feed through the local server</td>
+</tr>
+<tr>
+<td>MARKET: Market State</td>
+<td>State (<code>state</code>)</td>
+<td>What state is the market in, and why?</td>
+<td>eight states with their rule</td>
+<td>states through time</td>
+<td>rules and values, unusual events</td>
+<td>click a change to go there</td>
+<td>one-second series and events of the session</td>
+</tr>
+<tr>
+<td>MARKET: Market State</td>
+<td>All series (<code>micro</code>)</td>
+<td>How did every microstructure series move?</td>
+<td>one line per series</td>
+<td>twelve lines on one time axis</td>
+<td>none</td>
+<td>zoom, choose a region</td>
+<td>one-second series and events of the session</td>
+</tr>
+<tr>
+<td>MARKET: Market State</td>
+<td>Regimes and P&amp;L (<code>regimes</code>)</td>
+<td>Does the strategy depend on the regime?</td>
+<td>P&amp;L per minute by regime</td>
+<td>regimes above price and P&amp;L</td>
+<td>filter, transitions</td>
+<td>filter all screens by regime</td>
+<td>one-second series and events of the session</td>
+</tr>
+<tr>
+<td>MARKET: Market View</td>
+<td>(<code>overview</code>)</td>
+<td>What do price, book and trades look like right now?</td>
+<td>price and spread</td>
+<td>price and depth heatmap</td>
+<td>ladder, tape, six lines</td>
+<td>zoom, step, click a fill</td>
+<td>events</td>
+</tr>
+<tr>
+<td>MARKET: Order Book</td>
+<td>(<code>book</code>)</td>
+<td>Who stands where in the book, and where do we stand?</td>
+<td>size and queue at each price</td>
+<td>ladder with queues</td>
+<td>orders at a price, event log</td>
+<td>select a price or an event</td>
+<td>events</td>
+</tr>
+<tr>
+<td>MARKET: Depth</td>
+<td>Heatmap (<code>depth</code>)</td>
+<td>Where does size rest, and how did it move?</td>
+<td>size by price and time</td>
+<td>heatmap</td>
+<td>profile, depth now</td>
+<td>layers, zoom</td>
+<td>events</td>
+</tr>
+<tr>
+<td>MARKET: Depth</td>
+<td>Liquidity (<code>liquidity</code>)</td>
+<td>How much can be traded, and who takes it away?</td>
+<td>size in five levels per tick of spread</td>
+<td>liquidity map</td>
+<td>score, adds and cancels</td>
+<td>zoom</td>
+<td>one-second series and events of the session</td>
+</tr>
+<tr>
+<td>MARKET: Trade Tape</td>
+<td>(<code>tape</code>)</td>
+<td>Who traded, how much, and what did it move?</td>
+<td>size and price move</td>
+<td>tape</td>
+<td>volume, trade sizes</td>
+<td>filter, select</td>
+<td>events</td>
+</tr>
+<tr>
+<td>MARKET: Order Flow</td>
+<td>Through time (<code>flow</code>)</td>
+<td>Which side is pushing?</td>
+<td>signed volume and OFI</td>
+<td>flow through time</td>
+<td>split by type</td>
+<td>choose a region</td>
+<td>one-second series and events of the session</td>
+</tr>
+<tr>
+<td>MARKET: Order Flow</td>
+<td>Rolling windows (<code>liveflow</code>)</td>
+<td>Which side is pushing in the last seconds?</td>
+<td>imbalance per rolling window</td>
+<td>table of windows</td>
+<td>delta, OFI, tape</td>
+<td>choose the windows</td>
+<td>live feed through the local server</td>
+</tr>
+<tr>
+<td>EXECUTION: Execution Monitor</td>
+<td>Now (<code>execution</code>)</td>
+<td>What are our orders doing now?</td>
+<td>fill rate</td>
+<td>quotes against the market</td>
+<td>orders, how fills happened</td>
+<td>select an order</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>EXECUTION: Execution Monitor</td>
+<td>Quality (<code>quality</code>)</td>
+<td>Is execution good, and does the queue pay?</td>
+<td>value of a fill by queue place</td>
+<td>strategies side by side</td>
+<td>spread decomposition</td>
+<td>none</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>EXECUTION: Order Inspector</td>
+<td>Life of an order (<code>fills</code>)</td>
+<td>What happened to this order, from decision to P&amp;L?</td>
+<td>the ten stages of an order</td>
+<td>chain and life of the order</td>
+<td>queue path, book around the fill</td>
+<td>previous, next, by number, click a stage</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>EXECUTION: Order Inspector</td>
+<td>Queue (<code>queue</code>)</td>
+<td>What moved our place in the queue?</td>
+<td>size ahead</td>
+<td>the queue, order by order</td>
+<td>log, facts, worth of a place</td>
+<td>select an event</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>EXECUTION: Markouts</td>
+<td>By horizon (<code>markout</code>)</td>
+<td>What is a fill worth after it happened?</td>
+<td>value after 1 s, ticks</td>
+<td>value by horizon</td>
+<td>by side, spread of outcomes, queue</td>
+<td>select a fill</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>EXECUTION: Markouts</td>
+<td>Distributions (<code>adverse</code>)</td>
+<td>How are the values of the fills distributed?</td>
+<td>share of losing fills</td>
+<td>histogram and cumulative</td>
+<td>by reason, real orders</td>
+<td>none</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>EXECUTION: Markouts</td>
+<td>All markets (<code>xadverse</code>)</td>
+<td>In which markets are fills picked off most?</td>
+<td>value after 1 s against half spread</td>
+<td>heat table</td>
+<td>curves by market</td>
+<td>sort</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>EXECUTION: Latency Lab</td>
+<td>This market (<code>latency</code>)</td>
+<td>What would another delay change?</td>
+<td>P&amp;L by delay</td>
+<td>P&amp;L and Sharpe against delay</td>
+<td>fill rate, adverse selection</td>
+<td>move the delay</td>
+<td>stored study of this market</td>
+</tr>
+<tr>
+<td>EXECUTION: Latency Lab</td>
+<td>All markets (<code>xlatency</code>)</td>
+<td>Which markets punish delay?</td>
+<td>loss per millisecond</td>
+<td>curves by market</td>
+<td>rank, heat table</td>
+<td>sort</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>STRATEGY: Strategy State</td>
+<td>(<code>states</code>)</td>
+<td>What is the strategy doing, and why did it change?</td>
+<td>state and reason</td>
+<td>state machine</td>
+<td>transitions, time per state, quotes</td>
+<td>click a transition</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>STRATEGY: Why This Quote</td>
+<td>(<code>quotes</code>)</td>
+<td>Why did the strategy quote exactly here?</td>
+<td>sum of the terms</td>
+<td>breakdown of the quote</td>
+<td>signal parts, adjustments</td>
+<td>select an order</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>STRATEGY: Why This Quote</td>
+<td>(<code>quote</code>)</td>
+<td>Why does the paper strategy quote exactly here?</td>
+<td>sum of the terms</td>
+<td>breakdown of the live quote</td>
+<td>features behind each term</td>
+<td>select a term</td>
+<td>live feed through the local server</td>
+</tr>
+<tr>
+<td>STRATEGY: Signals</td>
+<td>Signals (<code>signals</code>)</td>
+<td>Do the signals predict anything?</td>
+<td>correlation with the later mid move</td>
+<td>by signal and horizon</td>
+<td>overlap, weights</td>
+<td>none</td>
+<td>stored study of this market</td>
+</tr>
+<tr>
+<td>STRATEGY: Signals</td>
+<td>Event excitation (<code>hawkes</code>)</td>
+<td>Do events cause more events?</td>
+<td>branching ratio</td>
+<td>observed against expected</td>
+<td>who excites whom</td>
+<td>none</td>
+<td>stored study of this market</td>
+</tr>
+<tr>
+<td>STRATEGY: Inventory</td>
+<td>(<code>inventory</code>)</td>
+<td>What does the position cost or earn?</td>
+<td>position against limit</td>
+<td>position under the price</td>
+<td>distribution, risk</td>
+<td>none</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>STRATEGY: P&amp;L</td>
+<td>Curve (<code>pnl</code>)</td>
+<td>Did it make money, and how steadily?</td>
+<td>net P&amp;L of the session</td>
+<td>P&amp;L curve</td>
+<td>P&amp;L per minute, facts</td>
+<td>zoom</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>STRATEGY: P&amp;L</td>
+<td>Attribution (<code>attribution</code>)</td>
+<td>Which part of trading made or lost it?</td>
+<td>spread minus adverse selection minus costs</td>
+<td>waterfall</td>
+<td>behind each bar, other strategies</td>
+<td>select a bar</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>STRATEGY: P&amp;L</td>
+<td>Drawdown (<code>drawdown</code>)</td>
+<td>When did it lose most, and what was the market doing?</td>
+<td>largest drawdown</td>
+<td>drawdown above P&amp;L and price</td>
+<td>table, region</td>
+<td>select a drawdown</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>STRATEGY: Risk</td>
+<td>Risk (<code>risk</code>)</td>
+<td>How bad can a minute be?</td>
+<td>worst minutes</td>
+<td>distribution of P&amp;L per minute</td>
+<td>position risk</td>
+<td>select a minute</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>STRATEGY: Risk</td>
+<td>Sharpe (<code>sharpe</code>)</td>
+<td>How certain is the result?</td>
+<td>interval of the Sharpe</td>
+<td>bootstrap distribution</td>
+<td>rolling, every market</td>
+<td>none</td>
+<td>orders and fills of the chosen run</td>
+</tr>
+<tr>
+<td>STRATEGY: Strategy Lab</td>
+<td>This market (<code>lab</code>)</td>
+<td>What if this strategy ran with other settings?</td>
+<td>net P&amp;L on development data</td>
+<td>curves of four strategies</td>
+<td>new runs on the server</td>
+<td>run a trial</td>
+<td>stored study of this market</td>
+</tr>
+<tr>
+<td>STRATEGY: Strategy Lab</td>
+<td>All markets (<code>matrix</code>)</td>
+<td>Which strategy works where?</td>
+<td>net bps by strategy and market</td>
+<td>matrix</td>
+<td>intervals</td>
+<td>sort, open</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>RESEARCH: Conclusion</td>
+<td>All markets (<code>question</code>)</td>
+<td>Do the results hold on other markets and days?</td>
+<td>share of markets that agree</td>
+<td>answer with evidence</td>
+<td>behaviors, drivers</td>
+<td>none</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>RESEARCH: Conclusion</td>
+<td>This market (<code>verdict</code>)</td>
+<td>Can this result be believed?</td>
+<td>grade with reasons</td>
+<td>verdict</td>
+<td>evidence, weaknesses</td>
+<td>none</td>
+<td>stored study of this market</td>
+</tr>
+<tr>
+<td>RESEARCH: Model Validation</td>
+<td>All models (<code>validation</code>)</td>
+<td>Were the models right?</td>
+<td>bias with its interval</td>
+<td>predicted against observed</td>
+<td>every market</td>
+<td>select a model</td>
+<td>results/validation.json, live: last ten minutes</td>
+</tr>
+<tr>
+<td>RESEARCH: Model Validation</td>
+<td>Fill probability (<code>fillcal</code>)</td>
+<td>When the model says 30%, are 30% filled?</td>
+<td>calibration error, Brier score</td>
+<td>calibration curve</td>
+<td>deciles, by side, regime, queue model, market</td>
+<td>choose the split</td>
+<td>results/validation.json, live: last ten minutes</td>
+</tr>
+<tr>
+<td>RESEARCH: Model Validation</td>
+<td>Markout (<code>markcal</code>)</td>
+<td>Are fills worth what was expected?</td>
+<td>expected minus observed</td>
+<td>both curves by horizon</td>
+<td>every market</td>
+<td>side, regime, kind of order</td>
+<td>results/validation.json, live: last ten minutes</td>
+</tr>
+<tr>
+<td>RESEARCH: Compare Markets</td>
+<td>Metrics (<code>compare</code>)</td>
+<td>How do the markets differ, and what goes together?</td>
+<td>any metric</td>
+<td>markets by metrics</td>
+<td>ranking, correlation, spread</td>
+<td>sort, select a metric</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>RESEARCH: Compare Markets</td>
+<td>Map (<code>map</code>)</td>
+<td>Which markets are alike?</td>
+<td>two metrics of choice</td>
+<td>map</td>
+<td>fingerprint of the selected</td>
+<td>choose axes</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>RESEARCH: Fingerprints</td>
+<td>(<code>prints</code>)</td>
+<td>What is typical for this market?</td>
+<td>rank of every property</td>
+<td>fingerprint against others</td>
+<td>through the day, from day to day</td>
+<td>compare two markets</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>RESEARCH: Robustness</td>
+<td>This market (<code>robustness</code>)</td>
+<td>Which assumption decides the result?</td>
+<td>P&amp;L change per assumption</td>
+<td>small multiples</td>
+<td>ranking of assumptions</td>
+<td>choose the strategy</td>
+<td>stored study of this market</td>
+</tr>
+<tr>
+<td>RESEARCH: Robustness</td>
+<td>All markets (<code>xrobust</code>)</td>
+<td>In which markets does the result survive?</td>
+<td>share of cases</td>
+<td>heat table</td>
+<td>none</td>
+<td>sort</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>RESEARCH: Monte Carlo</td>
+<td>This market (<code>montecarlo</code>)</td>
+<td>How much of the result is luck?</td>
+<td>probability of a loss</td>
+<td>fan of paths</td>
+<td>distribution</td>
+<td>none</td>
+<td>stored study of this market</td>
+</tr>
+<tr>
+<td>RESEARCH: Monte Carlo</td>
+<td>All markets (<code>xmonte</code>)</td>
+<td>How much luck is in every market?</td>
+<td>probability of a loss</td>
+<td>intervals by market</td>
+<td>none</td>
+<td>none</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>RESEARCH: Capacity</td>
+<td>This market (<code>capacity</code>)</td>
+<td>How large can it get?</td>
+<td>Sharpe against size</td>
+<td>curve</td>
+<td>fill rate, impact</td>
+<td>none</td>
+<td>stored study of this market</td>
+</tr>
+<tr>
+<td>RESEARCH: Capacity</td>
+<td>All markets (<code>xcapacity</code>)</td>
+<td>How large can it get in each market?</td>
+<td>size at which it breaks</td>
+<td>heat table</td>
+<td>none</td>
+<td>sort</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>RESEARCH: Walk Forward</td>
+<td>This market (<code>walkforward</code>)</td>
+<td>Does it hold on unseen windows?</td>
+<td>P&amp;L of unseen windows</td>
+<td>bars by window</td>
+<td>stability</td>
+<td>none</td>
+<td>stored study of this market</td>
+</tr>
+<tr>
+<td>RESEARCH: Walk Forward</td>
+<td>Day by day (<code>rolls</code>)</td>
+<td>Does it hold on the next days?</td>
+<td>net P&amp;L by day</td>
+<td>heat table</td>
+<td>path, stability</td>
+<td>none</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>RESEARCH: Walk Forward</td>
+<td>Settings transfer (<code>transfer</code>)</td>
+<td>Do settings of one market work in another?</td>
+<td>net bps, own against foreign settings</td>
+<td>matrix</td>
+<td>none</td>
+<td>none</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>RESEARCH: Queue Models</td>
+<td>This market (<code>models</code>)</td>
+<td>How much does the queue model change the result?</td>
+<td>P&amp;L by queue model</td>
+<td>naive against real queue</td>
+<td>every market</td>
+<td>none</td>
+<td>stored study of this market</td>
+</tr>
+<tr>
+<td>RESEARCH: Queue Models</td>
+<td>All markets (<code>xqueue</code>)</td>
+<td>How do queues move in each market?</td>
+<td>fills, depletion, waiting time</td>
+<td>curves by market</td>
+<td>none</td>
+<td>none</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>RESEARCH: Fees</td>
+<td>(<code>xfees</code>)</td>
+<td>At which fee would it break even?</td>
+<td>break-even fee</td>
+<td>P&amp;L against fee</td>
+<td>none</td>
+<td>none</td>
+<td>results/cross, 22 studied sessions</td>
+</tr>
+<tr>
+<td>RESEARCH: Experiments</td>
+<td>Registry (<code>experiments</code>)</td>
+<td>Which runs exist, and how do they compare?</td>
+<td>any result</td>
+<td>registry</td>
+<td>comparison of two to four</td>
+<td>select, compare, open</td>
+<td>experiments/, one folder per run</td>
+</tr>
+<tr>
+<td>RESEARCH: Experiments</td>
+<td>Parameter sweep (<code>sweep</code>)</td>
+<td>How were the parameters chosen?</td>
+<td>training score</td>
+<td>heatmap of the search</td>
+<td>Pareto frontier</td>
+<td>none</td>
+<td>stored study of this market</td>
+</tr>
+<tr>
+<td>RESEARCH: Report</td>
+<td>(<code>report</code>)</td>
+<td>What would I hand to somebody else?</td>
+<td>none</td>
+<td>report</td>
+<td>none</td>
+<td>PDF, HTML, Markdown</td>
+<td>everything above</td>
+</tr>
+<tr>
+<td>LIVE: Live Desk</td>
+<td>(<code>live</code>)</td>
+<td>What is the market doing this second?</td>
+<td>price, book, flow</td>
+<td>price and heatmap</td>
+<td>ladder, tape, paper orders</td>
+<td>hold, zoom</td>
+<td>live feed through the local server</td>
+</tr>
+<tr>
+<td>LIVE: Feed Health</td>
+<td>(<code>feed</code>)</td>
+<td>Can this feed be trusted?</td>
+<td>gaps, age, audit</td>
+<td>health through time</td>
+<td>counters, clock, log</td>
+<td>click a moment</td>
+<td>live feed through the local server</td>
+</tr>
+<tr>
+<td>LIVE: Measured Latency</td>
+<td>(<code>delays</code>)</td>
+<td>Where does the time go?</td>
+<td>receipt to done</td>
+<td>chain of measured steps</td>
+<td>history, benchmark</td>
+<td>none</td>
+<td>live feed through the local server</td>
+</tr>
+<tr>
+<td>PAPER: Paper Desk</td>
+<td>(<code>paper</code>)</td>
+<td>What is set, what runs, what does it earn?</td>
+<td>net paper P&amp;L</td>
+<td>price with paper orders</td>
+<td>configured, observed, modeled</td>
+<td>start, stop, resume, order by hand</td>
+<td>live feed through the local server</td>
+</tr>
+<tr>
+<td>PAPER: Accounts</td>
+<td>(<code>accounts</code>)</td>
+<td>What is every paper account worth?</td>
+<td>equity</td>
+<td>table of accounts</td>
+<td>P&amp;L curves, parts</td>
+<td>select an account</td>
+<td>live feed through the local server</td>
+</tr>
+<tr>
+<td>PAPER: Risk Monitor</td>
+<td>(<code>riskmon</code>)</td>
+<td>How close is any account to a limit?</td>
+<td>share of each limit</td>
+<td>limits with marks</td>
+<td>rates, inventory, alerts</td>
+<td>none</td>
+<td>live feed through the local server</td>
+</tr>
+<tr>
+<td>PAPER: Deployment</td>
+<td>(<code>deploy</code>)</td>
+<td>Does the paper account run what was validated, and does it behave alike?</td>
+<td>expected against observed</td>
+<td>chain of configurations</td>
+<td>differences with reasons</td>
+<td>none</td>
+<td>study and paper account</td>
+</tr>
+<tr>
+<td>DATA: Data Center</td>
+<td>Sessions installed (<code>datacenter</code>)</td>
+<td>Which data are installed, and are they sound?</td>
+<td>checks per session</td>
+<td>table of sessions</td>
+<td>checks, minutes</td>
+<td>select a session</td>
+<td>data catalog</td>
+</tr>
+<tr>
+<td>DATA: Data Center</td>
+<td>Quality of this session (<code>data</code>)</td>
+<td>What is in this session's data?</td>
+<td>result of the audit</td>
+<td>audit</td>
+<td>gaps, types</td>
+<td>none</td>
+<td>data catalog</td>
+</tr>
+<tr>
+<td>DATA: Sessions</td>
+<td>(<code>recordings</code>)</td>
+<td>What was recorded, and does the replay equal it?</td>
+<td>first difference</td>
+<td>sessions</td>
+<td>fidelity metric by metric</td>
+<td>replay, compare, export, put aside</td>
+<td>data/live</td>
+</tr>
+<tr>
+<td>DATA: Provenance</td>
+<td>(<code>provenance</code>)</td>
+<td>Where exactly did this number come from?</td>
+<td>hashes</td>
+<td>chain from source to result</td>
+<td>every result, recomputed</td>
+<td>none</td>
+<td>records and hashes</td>
+</tr>
+<tr>
+<td>SYSTEM: Observatory</td>
+<td>(<code>observatory</code>)</td>
+<td>Is every part of the system working?</td>
+<td>state of each part</td>
+<td>feeds, engine, strategies, risk, quality</td>
+<td>health, alerts</td>
+<td>none</td>
+<td>measured in the server</td>
+</tr>
+<tr>
+<td>SYSTEM: Engine</td>
+<td>(<code>engine</code>)</td>
+<td>How fast is the engine, and is it still the same one?</td>
+<td>events per second</td>
+<td>benchmark</td>
+<td>before and after, self-test</td>
+<td>run a test</td>
+<td>results/benchmark.json</td>
+</tr>
+<tr>
+<td>SYSTEM: Checks</td>
+<td>Tests (<code>tests</code>)</td>
+<td>Is everything verified?</td>
+<td>failed checks</td>
+<td>list of suites</td>
+<td>golden record</td>
+<td>none</td>
+<td>results/tests.json</td>
+</tr>
+<tr>
+<td>SYSTEM: Checks</td>
+<td>No real orders (<code>safety</code>)</td>
+<td>Can this program send a real order?</td>
+<td>findings</td>
+<td>search result</td>
+<td>addresses, words</td>
+<td>none</td>
+<td>results/safety.json</td>
+</tr>
+<tr>
+<td>SYSTEM: Assumptions</td>
+<td>(<code>assumptions</code>)</td>
+<td>What is assumed rather than known?</td>
+<td>none</td>
+<td>list</td>
+<td>weaknesses, words</td>
+<td>none</td>
+<td>study</td>
+</tr>
+<tr>
+<td>SYSTEM: Architecture</td>
+<td>(<code>architecture</code>)</td>
+<td>How is it built?</td>
+<td>none</td>
+<td>diagram</td>
+<td>none</td>
+<td>select a part</td>
+<td>source code</td>
+</tr>
+</tbody>
+</table></div><p class="src"><a href="https://github.com/Jaskaraniit/quantlob/blob/main/docs/audit.md">This page on GitHub</a></p></main></div>
+<footer><div><p><b>Research and simulation.</b> Paper execution is not real execution, model assumptions are not exchange reality, and past results do not promise future ones. No real order can be sent with this software.</p>
+<p>Data on this site: a synthetic market, marked DEMO DATA, and statistics of studies on exchange data. No market data of an exchange are published here. <a href="../docs/data.html">Data policy</a></p></div>
+<dl><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>Commit</dt><dd><a href="https://github.com/Jaskaraniit/quantlob/commit/8b845aa33010">8b845aa33010</a></dd></div><div><dt>Built</dt><dd>2026-12-23 23:42 UTC</dd></div><div><dt>Engine</dt><dd>378cc1541d6d</dd></div><div><dt>Data</dt><dd>df6b9bfdd4de</dd></div></dl></footer>
+</body>
+</html>

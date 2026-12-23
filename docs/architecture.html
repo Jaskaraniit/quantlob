@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Architecture, QUANTLOB</title>
+<meta name="description" content="Market microstructure research: order book replay, queue position, latency, fills, model validation and paper trading. No real orders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Crect width='17' height='17' fill='%23090a0a'/%3E%3Cpath d='M1 3h9M1 6h6M1 9h4' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M16 14H7M16 11h-6M16 8h-4' stroke='%23e76624' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="bar"><a class="brand" href="../index.html"><svg viewBox="0 0 17 17" width="20" height="20" aria-hidden="true"><path d="M1 3h9M1 6h6M1 9h4" stroke="#338ced" stroke-width="2"/><path d="M16 14H7M16 11h-6M16 8h-4" stroke="#e76624" stroke-width="2"/></svg>QUANTLOB</a><nav aria-label="Main"><a href="../terminal/index.html">Terminal</a><a href="../docs/index.html">Documentation</a><a href="../research.html">Research</a><a href="../docs/architecture.html">Architecture</a><a href="https://github.com/Jaskaraniit/quantlob">GitHub</a></nav></header>
+<div class="doc"><nav class="menu" aria-label="Documentation"><h2>Start</h2><ul><li><a href="getting-started.html">Getting started</a></li><li><a href="architecture.html" aria-current=page>Architecture</a></li><li><a href="data.html">Data</a></li></ul><h2>Models</h2><ul><li><a href="order-book.html">Order book</a></li><li><a href="queue-model.html">Queue model</a></li><li><a href="latency-model.html">Latency model</a></li><li><a href="execution.html">Execution</a></li><li><a href="strategies.html">Strategies</a></li></ul><h2>Research</h2><ul><li><a href="research.html">Research report</a></li><li><a href="results.html">All results</a></li><li><a href="audit.html">Screens and model check</a></li><li><a href="verification.html">Verification</a></li><li><a href="reproducibility.html">Reproducibility</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul><h2>Operation</h2><ul><li><a href="live.html">Live data</a></li><li><a href="paper.html">Paper trading</a></li><li><a href="deployment.html">Deployment</a></li><li><a href="limitations.html">Limitations</a></li></ul></nav><main id="content" class="text"><h1 id="architecture">Architecture</h1>
+<div class="pipe" role="img" aria-label="Market data, normalizer, limit order book, microstructure, strategy, risk, paper execution, P&amp;L, research and terminal; the recorder feeds live sessions back into replay">
+<ol>
+<li><b>Market data</b><span>Recorded days or live feeds</span></li>
+<li><b>Normalizer</b><span>One event format, every sequence checked</span></li>
+<li><b>Limit order book</b><span>Single orders in FIFO queues</span></li>
+<li><b>Microstructure</b><span>OFI, microprice, imbalance, intensity</span></li>
+<li><b>Strategy</b><span>Reservation price, spread, size</span></li>
+<li><b>Risk</b><span>Limits that count orders in flight</span></li>
+<li><b>Paper execution</b><span>Delay, place in the queue, fills</span></li>
+<li><b>P&amp;L</b><span>Spread, adverse selection, inventory, fees</span></li>
+<li><b>Research, terminal</b><span>Validation, reports, screens</span></li>
+</ol>
+<p><b>Recorder</b> A live session is written down as it arrived. Replay sends it through the same chain and has to give the same orders, fills and P&amp;L, byte for byte.</p>
+</div>
+
+<h2 id="the-four-ways-to-run-it">The four ways to run it</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th></th>
+<th>Input</th>
+<th>What decides about a fill</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>REPLAY</strong></td>
+<td>A recorded or synthetic day</td>
+<td>Recorded trades that reach our place in the queue</td>
+<td>Orders, fills, P&amp;L, the same every time</td>
+</tr>
+<tr>
+<td><strong>LIVE</strong></td>
+<td>Public feeds, now</td>
+<td>Nothing: analytics only</td>
+<td>Book, features, health of the feed</td>
+</tr>
+<tr>
+<td><strong>PAPER</strong></td>
+<td>Public feeds, now</td>
+<td>The same rules as in replay, on the running book</td>
+<td>Simulated orders, fills and P&amp;L</td>
+</tr>
+<tr>
+<td><strong>RESEARCH</strong></td>
+<td>Many replays</td>
+<td></td>
+<td>Calibration, selection, one locked test, robustness, report</td>
+</tr>
+</tbody>
+</table></div>
+<p>Live and replay are one engine. A live session can be recorded, and its replay gives the same tape, orders, fills and P&amp;L, byte for byte.</p>
+<h2 id="layers">Layers</h2>
+<p><strong>C++20 engine</strong> (<code>cpp/</code>, extension module <code>quantlob._core</code>). Order book, matching engine, queue models, fill rules, features, strategies, risk engine, simulator. Prices and sizes are integers. One thread per run; many runs share one compiled market tape.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Order book</td>
+<td><code>cpp/include/quantlob/order_book.hpp</code>, <code>cpp/src/order_book.cpp</code></td>
+</tr>
+<tr>
+<td>Matching engine</td>
+<td><code>matching_engine.hpp</code></td>
+</tr>
+<tr>
+<td>Queue models</td>
+<td><code>queue_model.hpp</code></td>
+</tr>
+<tr>
+<td>Fill rules on recorded data</td>
+<td><code>overlay.hpp</code></td>
+</tr>
+<tr>
+<td>Latency, fees, impact</td>
+<td><code>costs.hpp</code></td>
+</tr>
+<tr>
+<td>Features</td>
+<td><code>features.hpp</code></td>
+</tr>
+<tr>
+<td>Strategies, risk engine</td>
+<td><code>strategy.hpp</code></td>
+</tr>
+<tr>
+<td>Simulator, replay and streaming</td>
+<td><code>simulator.hpp</code>, <code>live.hpp</code></td>
+</tr>
+<tr>
+<td>Compiled market tape</td>
+<td><code>market_tape.hpp</code></td>
+</tr>
+<tr>
+<td>ITCH 5.0 parser</td>
+<td><code>itch.hpp</code>, <code>cpp/src/itch.cpp</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Python</strong> (<code>python/quantlob/</code>). <code>data/</code>: adapters, quality checks, registry of markets. <code>research/</code>: calibration, sweeps, locked tests, walk-forward, Monte Carlo, capacity, model validation, cross-market study, reports. <code>live/</code>: connections, sequence checks, paper accounts, recorder, alerts, deployment. <code>terminal/</code>: data packs, local server, public server. <code>metrics.py</code>: exact P&amp;L attribution. <code>reference.py</code>: a second, independent implementation of the simulator that tests compare with. <code>safety.py</code>: the search for order entry.</p>
+<p><strong>Browser</strong> (<code>python/quantlob/terminal/static/</code>). Plain JavaScript with type comments, no build step, no dependencies. It rebuilds the order book itself and is compared with the C++ engine at random moments.</p>
+<h2 id="what-is-stored">What is stored</h2>
+<pre><code>experiments/MM-2026-0138/experiment.json   configuration, hashes, seed, results, digest of every order and fill
+experiments/test_lock.json                 which locked window was opened when, with which configuration
+results/published/                         statistics of the studies on exchange data, without the data
+results/*.json                             test record, benchmarks, safety report, model validation
+demo/                                      the synthetic study, made by `python -m quantlob demo`
+data/                                      market data, never in the repository
+</code></pre>
+<p>A run is identified by data hash, engine hash, configuration and seed. <code>python -m quantlob reproduce ID</code> runs it again and compares every fill.</p>
+<h2 id="deployment">Deployment</h2>
+<p>The terminal itself is static: the public site is a build with the synthetic market and the published statistics. Live data, paper trading and new simulations need the process with the C++ engine. See <a href="deployment.html">Deployment</a>.</p><p class="src"><a href="https://github.com/Jaskaraniit/quantlob/blob/main/docs/architecture.md">This page on GitHub</a></p></main></div>
+<footer><div><p><b>Research and simulation.</b> Paper execution is not real execution, model assumptions are not exchange reality, and past results do not promise future ones. No real order can be sent with this software.</p>
+<p>Data on this site: a synthetic market, marked DEMO DATA, and statistics of studies on exchange data. No market data of an exchange are published here. <a href="../docs/data.html">Data policy</a></p></div>
+<dl><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>Commit</dt><dd><a href="https://github.com/Jaskaraniit/quantlob/commit/8b845aa33010">8b845aa33010</a></dd></div><div><dt>Built</dt><dd>2026-12-23 23:42 UTC</dd></div><div><dt>Engine</dt><dd>378cc1541d6d</dd></div><div><dt>Data</dt><dd>df6b9bfdd4de</dd></div></dl></footer>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Data, QUANTLOB</title>
+<meta name="description" content="Market microstructure research: order book replay, queue position, latency, fills, model validation and paper trading. No real orders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Crect width='17' height='17' fill='%23090a0a'/%3E%3Cpath d='M1 3h9M1 6h6M1 9h4' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M16 14H7M16 11h-6M16 8h-4' stroke='%23e76624' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="bar"><a class="brand" href="../index.html"><svg viewBox="0 0 17 17" width="20" height="20" aria-hidden="true"><path d="M1 3h9M1 6h6M1 9h4" stroke="#338ced" stroke-width="2"/><path d="M16 14H7M16 11h-6M16 8h-4" stroke="#e76624" stroke-width="2"/></svg>QUANTLOB</a><nav aria-label="Main"><a href="../terminal/index.html">Terminal</a><a href="../docs/index.html">Documentation</a><a href="../research.html">Research</a><a href="../docs/architecture.html">Architecture</a><a href="https://github.com/Jaskaraniit/quantlob">GitHub</a></nav></header>
+<div class="doc"><nav class="menu" aria-label="Documentation"><h2>Start</h2><ul><li><a href="getting-started.html">Getting started</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="data.html" aria-current=page>Data</a></li></ul><h2>Models</h2><ul><li><a href="order-book.html">Order book</a></li><li><a href="queue-model.html">Queue model</a></li><li><a href="latency-model.html">Latency model</a></li><li><a href="execution.html">Execution</a></li><li><a href="strategies.html">Strategies</a></li></ul><h2>Research</h2><ul><li><a href="research.html">Research report</a></li><li><a href="results.html">All results</a></li><li><a href="audit.html">Screens and model check</a></li><li><a href="verification.html">Verification</a></li><li><a href="reproducibility.html">Reproducibility</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul><h2>Operation</h2><ul><li><a href="live.html">Live data</a></li><li><a href="paper.html">Paper trading</a></li><li><a href="deployment.html">Deployment</a></li><li><a href="limitations.html">Limitations</a></li></ul></nav><main id="content" class="text"><h1 id="data">Data</h1>
+<p><strong>The repository contains no market data of any exchange.</strong> It contains statistics of the studies (<a href="https://github.com/Jaskaraniit/quantlob/tree/main/results/published">results/published</a>) and a generator of synthetic markets. <a href="https://github.com/Jaskaraniit/quantlob/blob/main/data/README.md">data/README.md</a> lists what is left out and why.</p>
+<p>QUANTLOB works on order-level data only: every new order, cancel, change and execution with its time stamp. This page says where each market comes from, how to install it, what may be passed on, and how it is checked.</p>
+<h2 id="sources">Sources</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Markets</th>
+<th>What it is</th>
+<th>May be passed on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nasdaq TotalView-ITCH 5.0 sample days</td>
+<td>15 NASDAQ stocks, 8 to 12 December 2025</td>
+<td>The complete feed of one exchange day, all price levels</td>
+<td>No license to redistribute was found, so no</td>
+</tr>
+<tr>
+<td>LOBSTER samples</td>
+<td>AAPL, AMZN, GOOG, INTC, MSFT, 21 June 2012</td>
+<td>Messages and book, ten price levels</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Bitstamp public order feed</td>
+<td>BTCUSD, ETHUSD</td>
+<td>Recorded by this project</td>
+<td>Unclear, so no. The API documentation speaks of redistribution under a data license agreement</td>
+</tr>
+<tr>
+<td>Synthetic order flow</td>
+<td>DEMO</td>
+<td>Generated. Shown as DEMO everywhere and left out of every comparison</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Whether a market is REAL, DEMO or NOT INSTALLED is read from the files in <code>data/normalized/</code> each time. No label can make a market look installed.</p>
+<h2 id="installing-a-market">Installing a market</h2>
+<p>A Nasdaq day, for as many stocks as you like. The day file has 5 to 18 GB; it is streamed, filtered and never stored. Nothing is kept unless the checksum at the end of the file is right. One day took 13 to 20 minutes here.</p>
+<pre><code class="language-bash">python -m quantlob.data.itch 2025-12-08 MSFT NVDA
+</code></pre>
+<p>The published days are listed at https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/. A file you already have is read with <code>--file</code>.</p>
+<p>LOBSTER samples: download the sample files of 21 June 2012 with ten levels from https://lobsterdata.com, accept their terms there, and put the CSV files into <code>data/raw/lobster/</code>. The script checks what is there and says what is missing:</p>
+<pre><code class="language-bash">./scripts/download_lobster.sh
+</code></pre>
+<p>Record a coin yourself (public feed, no key):</p>
+<pre><code class="language-bash">python python/quantlob/data/record_bitstamp.py --pairs btcusd --seconds 14400
+</code></pre>
+<h2 id="adding-a-market">Adding a market</h2>
+<ol>
+<li>Add a block to <code>markets.toml</code>. Nothing in the code names a stock.</li>
+<li>Install at least one session. For a study with a roll-forward, five sessions are needed; three are the minimum.</li>
+<li>Run <code>python -m quantlob catalog</code>, then <code>study</code>, <code>lab</code> and <code>cross</code>.</li>
+</ol>
+<h2 id="from-the-vendors-file-to-a-fill">From the vendor's file to a fill</h2>
+<pre><code>RAW ─► PARSER ─► NORMALIZER ─► DATA QA ─► CANONICAL SESSION ─► MARKET TAPE ─► SHARED REPLAY ─► BOOK ─► MATCHING
+       itch.cpp    one event      26 checks   one file per day     book and       C++ engine and
+       adapters    format         with counts                      features once  browser
+</code></pre>
+<p>Only the first step knows the vendor.</p>
+<p><strong>Sessions are never joined.</strong> Each day is a file of its own with its own opening book. A window that would cross two days raises an error, so no order, position or markout can reach from one day into the next. Development code receives an object that does not know the later files.</p>
+<p><strong>Times</strong> are nanoseconds since 1970 on the clock of the exchange, without daylight saving, so that the date and the time of day are plain arithmetic.</p>
+<p><strong>ITCH in particular.</strong> Executions that the exchange marks as not printed leave the book without counting as trades. Trades against hidden orders carry no usable side in this feed; the side is inferred from the quotes, and the share that fell exactly on the mid is reported. Orders entered before 09:20 become the opening book.</p>
+<h2 id="quality-checks">Quality checks</h2>
+<p><code>python -m quantlob catalog</code> checks every installed session and stores the counts. The Data Center in the terminal shows them.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Time</td>
+<td>time order, longest silence, session boundaries, trading halts</td>
+</tr>
+<tr>
+<td>Identity</td>
+<td>duplicate and invalid order numbers, orders that came back</td>
+</tr>
+<tr>
+<td>Order of events</td>
+<td>cancel before add, modify before add, orphan executions, messages after the end of an order, missing events</td>
+</tr>
+<tr>
+<td>Sizes and prices</td>
+<td>negative or zero sizes, invalid prices, impossible executions, quantity inconsistencies, off-grid prices, contradicting messages</td>
+</tr>
+<tr>
+<td>Book</td>
+<td>crossed, locked, invariants, executions behind the best price, and for LOBSTER a comparison with the vendor's own book</td>
+</tr>
+<tr>
+<td>File</td>
+<td>checksum of the day file</td>
+</tr>
+</tbody>
+</table></div>
+<p>A count above zero is a WARN while it stays below a fixed share of all events, and a FAIL above it.</p><p class="src"><a href="https://github.com/Jaskaraniit/quantlob/blob/main/docs/data.md">This page on GitHub</a></p></main></div>
+<footer><div><p><b>Research and simulation.</b> Paper execution is not real execution, model assumptions are not exchange reality, and past results do not promise future ones. No real order can be sent with this software.</p>
+<p>Data on this site: a synthetic market, marked DEMO DATA, and statistics of studies on exchange data. No market data of an exchange are published here. <a href="../docs/data.html">Data policy</a></p></div>
+<dl><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>Commit</dt><dd><a href="https://github.com/Jaskaraniit/quantlob/commit/8b845aa33010">8b845aa33010</a></dd></div><div><dt>Built</dt><dd>2026-12-23 23:42 UTC</dd></div><div><dt>Engine</dt><dd>378cc1541d6d</dd></div><div><dt>Data</dt><dd>df6b9bfdd4de</dd></div></dl></footer>
+</body>
+</html>

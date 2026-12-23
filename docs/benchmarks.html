@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Benchmarks, QUANTLOB</title>
+<meta name="description" content="Market microstructure research: order book replay, queue position, latency, fills, model validation and paper trading. No real orders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Crect width='17' height='17' fill='%23090a0a'/%3E%3Cpath d='M1 3h9M1 6h6M1 9h4' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M16 14H7M16 11h-6M16 8h-4' stroke='%23e76624' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="bar"><a class="brand" href="../index.html"><svg viewBox="0 0 17 17" width="20" height="20" aria-hidden="true"><path d="M1 3h9M1 6h6M1 9h4" stroke="#338ced" stroke-width="2"/><path d="M16 14H7M16 11h-6M16 8h-4" stroke="#e76624" stroke-width="2"/></svg>QUANTLOB</a><nav aria-label="Main"><a href="../terminal/index.html">Terminal</a><a href="../docs/index.html">Documentation</a><a href="../research.html">Research</a><a href="../docs/architecture.html">Architecture</a><a href="https://github.com/Jaskaraniit/quantlob">GitHub</a></nav></header>
+<div class="doc"><nav class="menu" aria-label="Documentation"><h2>Start</h2><ul><li><a href="getting-started.html">Getting started</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="data.html">Data</a></li></ul><h2>Models</h2><ul><li><a href="order-book.html">Order book</a></li><li><a href="queue-model.html">Queue model</a></li><li><a href="latency-model.html">Latency model</a></li><li><a href="execution.html">Execution</a></li><li><a href="strategies.html">Strategies</a></li></ul><h2>Research</h2><ul><li><a href="research.html">Research report</a></li><li><a href="results.html">All results</a></li><li><a href="audit.html">Screens and model check</a></li><li><a href="verification.html">Verification</a></li><li><a href="reproducibility.html">Reproducibility</a></li><li><a href="benchmarks.html" aria-current=page>Benchmarks</a></li></ul><h2>Operation</h2><ul><li><a href="live.html">Live data</a></li><li><a href="paper.html">Paper trading</a></li><li><a href="deployment.html">Deployment</a></li><li><a href="limitations.html">Limitations</a></li></ul></nav><main id="content" class="text"><h1 id="benchmarks">Benchmarks</h1>
+<p>All numbers were measured on one shared cloud computer (Intel Xeon at 2.30 GHz, 4 cores, Linux, Python 3.13, GCC) and are stored in <code>results/</code>. Repeated runs differ by up to a third, so the numbers are good for orders of magnitude and not for decimals.</p>
+<p>Nothing here is the latency of a trading system. No order was ever sent to an exchange.</p>
+<h2 id="engine-benchmark">Engine benchmark</h2>
+<p>One thread, data in memory, no Python in the loop. <code>python -m quantlob bench</code>, stored in <code>results/benchmark.json</code>.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>MSFT, 21 June 2012, 676,130 messages</th>
+<th>NVDA, 12 December 2025, 16,217,771 messages</th>
+<th>Synthetic, 1,067,819 messages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Order book alone, messages per second</td>
+<td>33.9 million</td>
+<td>8.3 million</td>
+<td>23.7 million</td>
+</tr>
+<tr>
+<td>Full simulation, one run, messages per second</td>
+<td>9.7 million</td>
+<td>4.5 million</td>
+<td>5.5 million</td>
+</tr>
+<tr>
+<td>Full simulation from a compiled tape</td>
+<td>13.7 million</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Strategy decisions per second</td>
+<td>10.8 million</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Matching engine, commands per second</td>
+<td></td>
+<td></td>
+<td>9.2 million</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>"Order book alone" applies every message to the book and does nothing else.</li>
+<li>"Full simulation" adds features, strategy, risk checks, delays, queue positions, fills and accounting.</li>
+<li>A compiled tape holds book and features of a window once, so that many configurations share the work.</li>
+<li>The largest day is slower per message because its book is larger than the processor's cache.</li>
+<li>The independent reference engine in Python is 28 to 50 times slower. It exists to check the C++ engine.</li>
+</ul>
+<p>The matching engine is a component of the simulator that builds synthetic markets. Its throughput says nothing about an exchange.</p>
+<h2 id="full-system-benchmark">Full system benchmark</h2>
+<p>These numbers contain Python, the server, the network stack of the same computer, and the browser.</p>
+<p><strong>Terminal, replay</strong> (<code>results/comparison.json</code>, medians, fresh server)</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page load until everything is drawn, Market View</td>
+<td>695 ms</td>
+</tr>
+<tr>
+<td>Page load, Command Center</td>
+<td>617 ms</td>
+</tr>
+<tr>
+<td>Jump to another moment and redraw</td>
+<td>30 to 103 ms, by screen</td>
+</tr>
+<tr>
+<td>First look at our orders, MSFT day of 2025</td>
+<td>0.8 s</td>
+</tr>
+<tr>
+<td>First look at our orders, NVDA day, 16 million messages</td>
+<td>8.2 s</td>
+</tr>
+<tr>
+<td>Server memory with the NVDA day open, at most</td>
+<td>3.4 GB</td>
+</tr>
+<tr>
+<td>Building the complete terminal for 23 studies</td>
+<td>160 s, at most 4.6 GB in one process</td>
+</tr>
+<tr>
+<td>Building the public terminal</td>
+<td>about 2 s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Live chain</strong> (<code>python -m quantlob live-bench</code>, <code>results/livebench.json</code>): recorded messages of two Bitstamp markets, given to the real chain faster and faster, with a paper account per market and recording.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Speed</th>
+<th>Messages per second</th>
+<th>Receipt to done, median / 99%</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 × real time</td>
+<td>447</td>
+<td>0.5 / 1.3 ms</td>
+<td>keeps up</td>
+</tr>
+<tr>
+<td>30 ×</td>
+<td>12,127</td>
+<td>1.2 / 4.8 ms</td>
+<td>keeps up</td>
+</tr>
+<tr>
+<td>100 ×</td>
+<td>40,425</td>
+<td>6.0 / 19.6 ms</td>
+<td>keeps up</td>
+</tr>
+<tr>
+<td>150 ×</td>
+<td>60,637</td>
+<td>31.7 / 64.1 ms</td>
+<td>falls behind</td>
+</tr>
+</tbody>
+</table></div>
+<p>"Receipt to done" is our own processing: decoding, sequence check, book, features, strategy, accounts. It does not contain the way from the exchange, and it is not an order round trip.</p>
+<p>On the real feeds the median was 1.0 ms for BTCUSD and 5.7 ms for ETHUSD on Bitstamp. On Binance.US it was 85 ms, because that exchange sends its updates in groups of 100 ms.</p>
+<h2 id="deployed-site">Deployed site</h2>
+<p>Measured on 23 December 2026 against https://jaskaraniit.github.io/quantlob/ (GitHub Pages) with Chromium on a cloud computer with a fast connection, median of five loads. A home connection is slower; 2.6 MB is what the terminal has to fetch.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th></th>
+<th>First visit</th>
+<th>Again, from the cache</th>
+<th>Transferred at first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Landing page loaded</td>
+<td>0.32 s</td>
+<td>0.12 s</td>
+<td>0.9 MB</td>
+</tr>
+<tr>
+<td>Terminal: Command Center drawn with book and orders</td>
+<td>0.66 s</td>
+<td>0.31 s</td>
+<td>2.6 MB</td>
+</tr>
+<tr>
+<td>Documentation page loaded</td>
+<td>0.31 s</td>
+<td></td>
+<td>9 kB with fonts and styles cached</td>
+</tr>
+</tbody>
+</table></div>
+<div class="wide"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Opening another study in the terminal (NVDA, statistics)</td>
+<td>0.22 s</td>
+</tr>
+<tr>
+<td><code>health.json</code>, time to first byte</td>
+<td>0.05 to 0.13 s</td>
+</tr>
+<tr>
+<td>Browser while replaying at normal speed, Market View</td>
+<td>44% of one core</td>
+</tr>
+<tr>
+<td>WebSocket, live updates</td>
+<td>none: the static site has no live data</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="backend">Backend</h3>
+<p>The container is not on a public address. These numbers come from the same computer as the server, so they contain no way through the internet.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Container after the start, live data off</td>
+<td>72 MB of memory, 0.02% CPU</td>
+</tr>
+<tr>
+<td>Server start until it answers</td>
+<td>0.6 s</td>
+</tr>
+<tr>
+<td>Server start until both Bitstamp books are complete and checked</td>
+<td>3.2 s</td>
+</tr>
+<tr>
+<td>Memory, two live markets and six paper accounts</td>
+<td>155 MB</td>
+</tr>
+<tr>
+<td>CPU, the same, 560 events per second</td>
+<td>13% of one core</td>
+</tr>
+<tr>
+<td>Page opened until the live book is drawn</td>
+<td>0.43 s</td>
+</tr>
+<tr>
+<td>Exchange stamp to receipt, median (contains the difference of two clocks)</td>
+<td>65 ms</td>
+</tr>
+<tr>
+<td>Receipt to done, median / 99%</td>
+<td>0.8 / 24 ms</td>
+</tr>
+<tr>
+<td><code>/health</code></td>
+<td>1.2 ms</td>
+</tr>
+<tr>
+<td>One simulation of 20 synthetic minutes, answer included</td>
+<td>16 ms</td>
+</tr>
+<tr>
+<td>Clean stop after SIGTERM</td>
+<td>0.2 s</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="method">Method</h2>
+<ul>
+<li>Engine: best of several runs after a warm-up, wall clock, one thread, window already in memory.</li>
+<li>Versions are only compared when they alternate on the same computer. Results have to be bit-identical, or the comparison is void.</li>
+<li>Browser: Chromium, median of seven loads against a fresh server on the same computer.</li>
+<li><code>tests/test_performance.py</code> fails when the engine becomes several times slower or a view starts to depend on the length of the day.</li>
+</ul>
+<h2 id="run-them">Run them</h2>
+<pre><code class="language-bash">make bench
+</code></pre>
+<p>is the native benchmark on synthetic data. It needs no data and no Python.</p>
+<pre><code class="language-bash">python -m quantlob live-bench
+</code></pre>
+<p>uses the recorded messages if they are installed and synthetic ones otherwise. <code>python -m quantlob bench</code> needs the LOBSTER sample of MSFT.</p><p class="src"><a href="https://github.com/Jaskaraniit/quantlob/blob/main/BENCHMARKS.md">This page on GitHub</a></p></main></div>
+<footer><div><p><b>Research and simulation.</b> Paper execution is not real execution, model assumptions are not exchange reality, and past results do not promise future ones. No real order can be sent with this software.</p>
+<p>Data on this site: a synthetic market, marked DEMO DATA, and statistics of studies on exchange data. No market data of an exchange are published here. <a href="../docs/data.html">Data policy</a></p></div>
+<dl><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>Commit</dt><dd><a href="https://github.com/Jaskaraniit/quantlob/commit/8b845aa33010">8b845aa33010</a></dd></div><div><dt>Built</dt><dd>2026-12-23 23:42 UTC</dd></div><div><dt>Engine</dt><dd>378cc1541d6d</dd></div><div><dt>Data</dt><dd>df6b9bfdd4de</dd></div></dl></footer>
+</body>
+</html>

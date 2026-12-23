@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order book, QUANTLOB</title>
+<meta name="description" content="Market microstructure research: order book replay, queue position, latency, fills, model validation and paper trading. No real orders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Crect width='17' height='17' fill='%23090a0a'/%3E%3Cpath d='M1 3h9M1 6h6M1 9h4' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M16 14H7M16 11h-6M16 8h-4' stroke='%23e76624' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="bar"><a class="brand" href="../index.html"><svg viewBox="0 0 17 17" width="20" height="20" aria-hidden="true"><path d="M1 3h9M1 6h6M1 9h4" stroke="#338ced" stroke-width="2"/><path d="M16 14H7M16 11h-6M16 8h-4" stroke="#e76624" stroke-width="2"/></svg>QUANTLOB</a><nav aria-label="Main"><a href="../terminal/index.html">Terminal</a><a href="../docs/index.html">Documentation</a><a href="../research.html">Research</a><a href="../docs/architecture.html">Architecture</a><a href="https://github.com/Jaskaraniit/quantlob">GitHub</a></nav></header>
+<div class="doc"><nav class="menu" aria-label="Documentation"><h2>Start</h2><ul><li><a href="getting-started.html">Getting started</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="data.html">Data</a></li></ul><h2>Models</h2><ul><li><a href="order-book.html" aria-current=page>Order book</a></li><li><a href="queue-model.html">Queue model</a></li><li><a href="latency-model.html">Latency model</a></li><li><a href="execution.html">Execution</a></li><li><a href="strategies.html">Strategies</a></li></ul><h2>Research</h2><ul><li><a href="research.html">Research report</a></li><li><a href="results.html">All results</a></li><li><a href="audit.html">Screens and model check</a></li><li><a href="verification.html">Verification</a></li><li><a href="reproducibility.html">Reproducibility</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul><h2>Operation</h2><ul><li><a href="live.html">Live data</a></li><li><a href="paper.html">Paper trading</a></li><li><a href="deployment.html">Deployment</a></li><li><a href="limitations.html">Limitations</a></li></ul></nav><main id="content" class="text"><h1 id="order-book">Order book</h1>
+<p>The book holds every resting order, not only sizes per price. That is what makes a place in a queue measurable.</p>
+<h2 id="normalized-events">Normalized events</h2>
+<p>Every source becomes one stream of 40-byte records:</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ADD</code></td>
+<td>A new order joins the back of its queue</td>
+</tr>
+<tr>
+<td><code>CANCEL</code></td>
+<td>An order leaves, or shrinks by a size, without trading</td>
+</tr>
+<tr>
+<td><code>MODIFY</code></td>
+<td>New price or size. A pure decrease keeps the place; anything else goes to the back</td>
+</tr>
+<tr>
+<td><code>EXECUTE</code></td>
+<td>A resting order trades against an aggressor</td>
+</tr>
+<tr>
+<td><code>TRADE</code></td>
+<td>A trade against an order that was never displayed</td>
+</tr>
+<tr>
+<td><code>CLEAR</code></td>
+<td>The book starts over, for example after a new snapshot</td>
+</tr>
+</tbody>
+</table></div>
+<p>Times are integers in nanoseconds on the clock of the exchange. Prices and sizes are integers in the smallest units of the source; no floating-point number touches the book. Events with one time stamp form a batch. Strategies see the book after the whole batch, never in between.</p>
+<h2 id="structure">Structure</h2>
+<p>Two sorted arrays of price levels, one per side, best price at the end. Each level is a doubly linked list of orders in order of arrival. Orders live in one pool and are found by number through an open-addressing hash map. Adding, cancelling and executing cost constant time once the level is found, and the level is almost always near the touch.</p>
+<p>Every order carries a global sequence number: its time priority. The numbers have gaps, because a source with limited depth can reveal an order late, and such an order is then put at the place it always had.</p>
+<h2 id="matching-engine">Matching engine</h2>
+<p><code>MatchingEngine</code> is a complete price-time matching engine for limit, market, immediate-or-cancel, fill-or-kill and post-only orders. It builds the synthetic markets, and it is the referee for the fill rules: for random orders placed into recorded flow, the first fill of the simulator has to equal that of a matching engine that really contained the order.</p>
+<h2 id="how-the-book-is-checked">How the book is checked</h2>
+<ul>
+<li>Invariants after every batch: best bid below best ask, level sizes equal the sum of their orders, no order twice.</li>
+<li>LOBSTER days: best quotes against the vendor's own book on every row.</li>
+<li>Bitstamp: the rebuilt book against independent full books of the exchange, order by order.</li>
+<li>An independent book in Python, and a third one in the browser.</li>
+</ul><p class="src"><a href="https://github.com/Jaskaraniit/quantlob/blob/main/docs/order-book.md">This page on GitHub</a></p></main></div>
+<footer><div><p><b>Research and simulation.</b> Paper execution is not real execution, model assumptions are not exchange reality, and past results do not promise future ones. No real order can be sent with this software.</p>
+<p>Data on this site: a synthetic market, marked DEMO DATA, and statistics of studies on exchange data. No market data of an exchange are published here. <a href="../docs/data.html">Data policy</a></p></div>
+<dl><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>Commit</dt><dd><a href="https://github.com/Jaskaraniit/quantlob/commit/8b845aa33010">8b845aa33010</a></dd></div><div><dt>Built</dt><dd>2026-12-23 23:42 UTC</dd></div><div><dt>Engine</dt><dd>378cc1541d6d</dd></div><div><dt>Data</dt><dd>df6b9bfdd4de</dd></div></dl></footer>
+</body>
+</html>

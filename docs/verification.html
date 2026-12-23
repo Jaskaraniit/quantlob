@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verification, QUANTLOB</title>
+<meta name="description" content="Market microstructure research: order book replay, queue position, latency, fills, model validation and paper trading. No real orders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Crect width='17' height='17' fill='%23090a0a'/%3E%3Cpath d='M1 3h9M1 6h6M1 9h4' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M16 14H7M16 11h-6M16 8h-4' stroke='%23e76624' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="bar"><a class="brand" href="../index.html"><svg viewBox="0 0 17 17" width="20" height="20" aria-hidden="true"><path d="M1 3h9M1 6h6M1 9h4" stroke="#338ced" stroke-width="2"/><path d="M16 14H7M16 11h-6M16 8h-4" stroke="#e76624" stroke-width="2"/></svg>QUANTLOB</a><nav aria-label="Main"><a href="../terminal/index.html">Terminal</a><a href="../docs/index.html">Documentation</a><a href="../research.html">Research</a><a href="../docs/architecture.html">Architecture</a><a href="https://github.com/Jaskaraniit/quantlob">GitHub</a></nav></header>
+<div class="doc"><nav class="menu" aria-label="Documentation"><h2>Start</h2><ul><li><a href="getting-started.html">Getting started</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="data.html">Data</a></li></ul><h2>Models</h2><ul><li><a href="order-book.html">Order book</a></li><li><a href="queue-model.html">Queue model</a></li><li><a href="latency-model.html">Latency model</a></li><li><a href="execution.html">Execution</a></li><li><a href="strategies.html">Strategies</a></li></ul><h2>Research</h2><ul><li><a href="research.html">Research report</a></li><li><a href="results.html">All results</a></li><li><a href="audit.html">Screens and model check</a></li><li><a href="verification.html" aria-current=page>Verification</a></li><li><a href="reproducibility.html">Reproducibility</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul><h2>Operation</h2><ul><li><a href="live.html">Live data</a></li><li><a href="paper.html">Paper trading</a></li><li><a href="deployment.html">Deployment</a></li><li><a href="limitations.html">Limitations</a></li></ul></nav><main id="content" class="text"><h1 id="verification">Verification</h1>
+<p>A simulator is only as good as the reasons to believe it. This page lists the claims and what stands behind each of them. What is assumed rather than known is in <a href="limitations.html">Limitations</a>.</p>
+<h2 id="claims-and-evidence">Claims and evidence</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The book is right</td>
+<td>Best quotes equal LOBSTER's own book on at least 99.99% of rows. The live Bitstamp book equalled independent exchange snapshots on 7,858 of 7,858 orders, and on 7,983 of 7,983 after 100 minutes and two repaired connection drops</td>
+</tr>
+<tr>
+<td>Queue order is right</td>
+<td>97.6% to 99.5% of recorded executions hit the first order in the rebuilt queue</td>
+</tr>
+<tr>
+<td>Fill logic is right</td>
+<td>For about 2,000 random orders, the first fill is identical to that of a real matching engine that contained the order</td>
+</tr>
+<tr>
+<td>The C++ is right</td>
+<td>An independent Python engine produces the same fills to the share, on synthetic data and on real MSFT data</td>
+</tr>
+<tr>
+<td>Adverse selection is realistic</td>
+<td>Virtual orders lose about as much after a fill as the real orders directly in front of them</td>
+</tr>
+<tr>
+<td>No look-ahead</td>
+<td>Deleting all data after time T changes nothing before T</td>
+</tr>
+<tr>
+<td>The faster engine is the same engine</td>
+<td>60 synthetic runs and 36 stored experiments are bit-identical to version 1, on both engine paths</td>
+</tr>
+<tr>
+<td>Live is the same as replay</td>
+<td>A recorded live session, sent through the normalizer and the engine again, gives the same tape, the same numbers per second and the same paper orders and fills, byte for byte. Tests cut the line, lose, repeat and damage messages, and the book must be right again</td>
+</tr>
+<tr>
+<td>No real order can be sent</td>
+<td>A search through every source file finds no address, call, word or key of order entry, and a connection that writes down every byte sees only subscriptions to public channels</td>
+</tr>
+<tr>
+<td>The models are checked</td>
+<td>Fill probability, markouts, volatility, queue and signals are held against later, unseen time on 22 sessions. The findings, good and bad, are in <a href="audit.html">Screens and model check</a></td>
+</tr>
+<tr>
+<td>The browser shows the truth</td>
+<td>Book, queue positions, live orders and P&amp;L equal the C++ engine at random moments of every session</td>
+</tr>
+<tr>
+<td>The tests work</td>
+<td>14 bugs planted on purpose in version 1 were all caught</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="rules-of-the-research">Rules of the research</h2>
+<ul>
+<li><strong>Train, validation, test</strong> in time order. Tuning code receives a dataset with the test period physically removed.</li>
+<li><strong>Whole sessions</strong> where several are installed: train on one day, choose on the next, test on a later, locked one. Sessions are never joined, and the procedure is also rolled forward over the earlier days.</li>
+<li><strong>Baseline and calibrated never mix.</strong> The baseline has the same settings on every market, fixed before any was looked at, and is frozen together with the calibrated ones before the locked day is opened.</li>
+<li><strong>Every studied market is in the comparison,</strong> the losing ones too. A test fails if one is missing. The rule that turns the comparison into an answer was written before the 2025 data were opened.</li>
+<li><strong>Locked test.</strong> A window can be opened by one frozen configuration. Anything else raises <code>TestSetLocked</code>. Withdrawn results stay in the ledger with the reason.</li>
+<li><strong>Ranking</strong> blends Sharpe, stability, drawdown, adverse selection, fill quality and inventory. Runs that hardly trade are not ranked.</li>
+<li><strong>Statistics:</strong> block bootstrap intervals, Newey-West t-statistics, false-discovery control for signals, deflated Sharpe for the number of configurations tried.</li>
+<li><strong>Reproducible:</strong> every experiment stores its configuration, data hash, engine hash and seed. <code>reproduce</code> checks that every fill is identical.</li>
+</ul>
+<h2 id="tests">Tests</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Suite</th>
+<th>What it holds against what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Book, queue, equivalence</td>
+<td>The engine against rules, invariants and a real matching engine</td>
+</tr>
+<tr>
+<td>Reference</td>
+<td>The engine against an independent implementation in Python</td>
+</tr>
+<tr>
+<td>P&amp;L, latency, inventory</td>
+<td>Attribution against the cash account, limits, late cancels</td>
+</tr>
+<tr>
+<td>Tape, replay, stream</td>
+<td>Fast path, replay and live pieces against the plain simulation, bit by bit</td>
+</tr>
+<tr>
+<td>Features, data, markets</td>
+<td>No look-ahead; every kind of damage in a file has to be found</td>
+</tr>
+<tr>
+<td>Research, cross, integrity</td>
+<td>Statistics on known cases; no result hidden, no locked window opened twice, published numbers equal the registry</td>
+</tr>
+<tr>
+<td>Live, hub, monitor</td>
+<td>Lost, repeated, late and broken messages, silence, lost lines; the replay has to be identical</td>
+</tr>
+<tr>
+<td>Safety</td>
+<td>The search for order entry, also on files that must be found</td>
+</tr>
+<tr>
+<td>Public</td>
+<td>Nothing of an exchange in the repository, digests of the synthetic study, and everything a visitor must not be able to do</td>
+</tr>
+<tr>
+<td>Browser</td>
+<td>Every screen at several sizes; the book in the browser against the engine</td>
+</tr>
+<tr>
+<td>Sanitizers</td>
+<td>The engine with address and undefined-behavior checks</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>results/tests.json</code> is the record of the last complete run with all data installed. The badge on the front page shows the automatic tests, which run without exchange data.</p><p class="src"><a href="https://github.com/Jaskaraniit/quantlob/blob/main/docs/verification.md">This page on GitHub</a></p></main></div>
+<footer><div><p><b>Research and simulation.</b> Paper execution is not real execution, model assumptions are not exchange reality, and past results do not promise future ones. No real order can be sent with this software.</p>
+<p>Data on this site: a synthetic market, marked DEMO DATA, and statistics of studies on exchange data. No market data of an exchange are published here. <a href="../docs/data.html">Data policy</a></p></div>
+<dl><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>Commit</dt><dd><a href="https://github.com/Jaskaraniit/quantlob/commit/8b845aa33010">8b845aa33010</a></dd></div><div><dt>Built</dt><dd>2026-12-23 23:42 UTC</dd></div><div><dt>Engine</dt><dd>378cc1541d6d</dd></div><div><dt>Data</dt><dd>df6b9bfdd4de</dd></div></dl></footer>
+</body>
+</html>

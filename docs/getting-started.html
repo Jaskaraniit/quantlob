@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Getting started, QUANTLOB</title>
+<meta name="description" content="Market microstructure research: order book replay, queue position, latency, fills, model validation and paper trading. No real orders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Crect width='17' height='17' fill='%23090a0a'/%3E%3Cpath d='M1 3h9M1 6h6M1 9h4' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M16 14H7M16 11h-6M16 8h-4' stroke='%23e76624' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="bar"><a class="brand" href="../index.html"><svg viewBox="0 0 17 17" width="20" height="20" aria-hidden="true"><path d="M1 3h9M1 6h6M1 9h4" stroke="#338ced" stroke-width="2"/><path d="M16 14H7M16 11h-6M16 8h-4" stroke="#e76624" stroke-width="2"/></svg>QUANTLOB</a><nav aria-label="Main"><a href="../terminal/index.html">Terminal</a><a href="../docs/index.html">Documentation</a><a href="../research.html">Research</a><a href="../docs/architecture.html">Architecture</a><a href="https://github.com/Jaskaraniit/quantlob">GitHub</a></nav></header>
+<div class="doc"><nav class="menu" aria-label="Documentation"><h2>Start</h2><ul><li><a href="getting-started.html" aria-current=page>Getting started</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="data.html">Data</a></li></ul><h2>Models</h2><ul><li><a href="order-book.html">Order book</a></li><li><a href="queue-model.html">Queue model</a></li><li><a href="latency-model.html">Latency model</a></li><li><a href="execution.html">Execution</a></li><li><a href="strategies.html">Strategies</a></li></ul><h2>Research</h2><ul><li><a href="research.html">Research report</a></li><li><a href="results.html">All results</a></li><li><a href="audit.html">Screens and model check</a></li><li><a href="verification.html">Verification</a></li><li><a href="reproducibility.html">Reproducibility</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul><h2>Operation</h2><ul><li><a href="live.html">Live data</a></li><li><a href="paper.html">Paper trading</a></li><li><a href="deployment.html">Deployment</a></li><li><a href="limitations.html">Limitations</a></li></ul></nav><main id="content" class="text"><h1 id="getting-started">Getting started</h1>
+<p>QUANTLOB needs Python 3.11 or newer, a C++20 compiler and <code>make</code>. Nothing else: no database, no API key, no market data.</p>
+<h2 id="linux-and-macos">Linux and macOS</h2>
+<pre><code class="language-bash">git clone https://github.com/Jaskaraniit/quantlob.git
+</code></pre>
+<pre><code class="language-bash">cd quantlob &amp;&amp; python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+</code></pre>
+<pre><code class="language-bash">pip install -r requirements.txt &amp;&amp; make -j4
+</code></pre>
+<pre><code class="language-bash">export PYTHONPATH=python
+</code></pre>
+<pre><code class="language-bash">python -m quantlob demo
+</code></pre>
+<p>The last command makes a synthetic market and its complete study, which takes about half a minute the first time, and opens the terminal at http://127.0.0.1:8765. Everything of that market is marked DEMO DATA, SYNTHETIC. The studies of the real markets are in the same terminal as published statistics.</p>
+<p>On macOS the compiler comes with <code>xcode-select --install</code>. The engine is developed and tested on Linux; the macOS build is not part of the automatic tests.</p>
+<h2 id="windows">Windows</h2>
+<p>Use WSL 2, where the Linux commands above work unchanged:</p>
+<pre><code class="language-powershell">wsl --install -d Ubuntu
+</code></pre>
+<p>or the container, which needs Docker Desktop:</p>
+<pre><code class="language-powershell">docker compose up --build
+</code></pre>
+<p>A native build with MSVC is not supported: the Makefile expects GCC or Clang, and results are only comparable with the compiler flags it sets.</p>
+<h2 id="what-to-try-first">What to try first</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python -m quantlob demo</code></td>
+<td>The terminal on the synthetic market</td>
+</tr>
+<tr>
+<td><code>python -m quantlob serve</code></td>
+<td>The same, starting with real data where they are installed. LIVE and PAPER are in the header</td>
+</tr>
+<tr>
+<td><code>python -m quantlob check</code></td>
+<td>Every test suite. What needs data that are not installed is skipped and counted</td>
+</tr>
+<tr>
+<td><code>python -m quantlob safety</code></td>
+<td>The search through the source code for any way to send a real order</td>
+</tr>
+<tr>
+<td><code>python examples/first_simulation.py</code></td>
+<td>One simulation in twenty lines</td>
+</tr>
+</tbody>
+</table></div>
+<p>For studies on real data, get the data first: <a href="data.html">Data</a>. For what every screen answers: <a href="audit.html">Screens and model check</a>.</p>
+<h2 id="all-commands">All commands</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Command (<code>python -m quantlob ...</code>)</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>serve</code></td>
+<td>Terminal with the engine behind it, on this computer only. <code>--public</code> is the read-only server for visitors (<a href="deployment.html">Deployment</a>)</td>
+</tr>
+<tr>
+<td><code>study &lt;dataset&gt;</code></td>
+<td>Calibrate, select, freeze, then open the locked test window <strong>once</strong>. <code>--dry-run</code> rehearses on development data</td>
+</tr>
+<tr>
+<td><code>lab &lt;dataset&gt;</code></td>
+<td>Robustness, capacity, Monte Carlo and cross-excitation runs on development data</td>
+</tr>
+<tr>
+<td><code>demo</code></td>
+<td>Open the terminal on the synthetic market. Makes that market and its study first if they are not there; <code>--rebuild</code> makes them again</td>
+</tr>
+<tr>
+<td><code>report</code></td>
+<td>Reports of all experiments, <code>docs/results.md</code> and the terminal</td>
+</tr>
+<tr>
+<td><code>cross [--fresh]</code></td>
+<td>Compare all studied markets: baselines, latency, queues, fees, transfer, generalization</td>
+</tr>
+<tr>
+<td><code>catalog</code></td>
+<td>Check the quality of every installed session</td>
+</tr>
+<tr>
+<td><code>terminal</code></td>
+<td>Build the terminal from what is installed. With exchange data it contains short excerpts of them, so keep that build to yourself; the public one is made by <code>scripts/build_site.py</code></td>
+</tr>
+<tr>
+<td><code>reproduce &lt;id&gt;</code></td>
+<td>Re-run an experiment and compare every fill</td>
+</tr>
+<tr>
+<td><code>compare</code></td>
+<td>List experiments side by side</td>
+</tr>
+<tr>
+<td><code>live-report [session]</code></td>
+<td>List recorded live sessions, or compare one with its replay and write its report</td>
+</tr>
+<tr>
+<td><code>live-bench</code></td>
+<td>Speed and stress test of the live chain</td>
+</tr>
+<tr>
+<td><code>prove</code></td>
+<td>Show that the present engine gives every stored result bit by bit</td>
+</tr>
+<tr>
+<td><code>validate [dataset]</code></td>
+<td>Hold the forecasts of the models against the validation session: fills, markouts, volatility, queue, signals, spread</td>
+</tr>
+<tr>
+<td><code>safety</code></td>
+<td>Search the complete source code for any way to send an order to an exchange</td>
+</tr>
+<tr>
+<td><code>check</code></td>
+<td>Run every test suite and record the result</td>
+</tr>
+<tr>
+<td><code>bench</code></td>
+<td>Benchmark</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>study</code>, <code>lab</code>, <code>cross</code>, <code>validate</code> and <code>prove</code> need market data.</p>
+<h2 id="when-something-does-not-work">When something does not work</h2>
+<ul>
+<li><code>No module named quantlob</code>: <code>PYTHONPATH</code> has to point to the folder <code>python</code>.</li>
+<li><code>cannot import name '_core'</code>: the engine is not built. Run <code>make -j4</code> with the same Python that you start later.</li>
+<li>The browser tests need Node 20 or newer and <code>npm install playwright@1</code>, then <code>npx playwright install chromium</code>. Without them these suites are skipped.</li>
+<li>The Live Desk says "no data": the network has to allow <code>ws.bitstamp.net</code> and <code>www.bitstamp.net</code>. Binance.US answers from some locations only.</li>
+</ul><p class="src"><a href="https://github.com/Jaskaraniit/quantlob/blob/main/docs/getting-started.md">This page on GitHub</a></p></main></div>
+<footer><div><p><b>Research and simulation.</b> Paper execution is not real execution, model assumptions are not exchange reality, and past results do not promise future ones. No real order can be sent with this software.</p>
+<p>Data on this site: a synthetic market, marked DEMO DATA, and statistics of studies on exchange data. No market data of an exchange are published here. <a href="../docs/data.html">Data policy</a></p></div>
+<dl><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>Commit</dt><dd><a href="https://github.com/Jaskaraniit/quantlob/commit/8b845aa33010">8b845aa33010</a></dd></div><div><dt>Built</dt><dd>2026-12-23 23:42 UTC</dd></div><div><dt>Engine</dt><dd>378cc1541d6d</dd></div><div><dt>Data</dt><dd>df6b9bfdd4de</dd></div></dl></footer>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reproducibility, QUANTLOB</title>
+<meta name="description" content="Market microstructure research: order book replay, queue position, latency, fills, model validation and paper trading. No real orders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Crect width='17' height='17' fill='%23090a0a'/%3E%3Cpath d='M1 3h9M1 6h6M1 9h4' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M16 14H7M16 11h-6M16 8h-4' stroke='%23e76624' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="bar"><a class="brand" href="../index.html"><svg viewBox="0 0 17 17" width="20" height="20" aria-hidden="true"><path d="M1 3h9M1 6h6M1 9h4" stroke="#338ced" stroke-width="2"/><path d="M16 14H7M16 11h-6M16 8h-4" stroke="#e76624" stroke-width="2"/></svg>QUANTLOB</a><nav aria-label="Main"><a href="../terminal/index.html">Terminal</a><a href="../docs/index.html">Documentation</a><a href="../research.html">Research</a><a href="../docs/architecture.html">Architecture</a><a href="https://github.com/Jaskaraniit/quantlob">GitHub</a></nav></header>
+<div class="doc"><nav class="menu" aria-label="Documentation"><h2>Start</h2><ul><li><a href="getting-started.html">Getting started</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="data.html">Data</a></li></ul><h2>Models</h2><ul><li><a href="order-book.html">Order book</a></li><li><a href="queue-model.html">Queue model</a></li><li><a href="latency-model.html">Latency model</a></li><li><a href="execution.html">Execution</a></li><li><a href="strategies.html">Strategies</a></li></ul><h2>Research</h2><ul><li><a href="research.html">Research report</a></li><li><a href="results.html">All results</a></li><li><a href="audit.html">Screens and model check</a></li><li><a href="verification.html">Verification</a></li><li><a href="reproducibility.html" aria-current=page>Reproducibility</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul><h2>Operation</h2><ul><li><a href="live.html">Live data</a></li><li><a href="paper.html">Paper trading</a></li><li><a href="deployment.html">Deployment</a></li><li><a href="limitations.html">Limitations</a></li></ul></nav><main id="content" class="text"><h1 id="reproducibility">Reproducibility</h1>
+<p>Three levels, from what anybody can do in a minute to what needs the exchange data.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Needs</th>
+<th>Command</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. The synthetic study: every order, fill and P&amp;L value</td>
+<td>A clone</td>
+<td><code>python -m quantlob demo --rebuild --no-serve</code>, then <code>python -m pytest -q tests/test_public.py</code></td>
+<td>Orders, fills, positions and net P&amp;L equal the digests in the test</td>
+</tr>
+<tr>
+<td>2. The statistics that are published</td>
+<td>A clone</td>
+<td><code>python -m quantlob serve</code></td>
+<td>All 22 studies as statistics; their documents have the hashes below</td>
+</tr>
+<tr>
+<td>3. The studies on exchange data</td>
+<td>The data (<a href="data.html">Data</a>)</td>
+<td><code>python -m quantlob prove</code></td>
+<td>198 stored experiments identical, 0 different</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="environment">Environment</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th></th>
+<th>Used for the stored results</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operating system</td>
+<td>Linux, x86-64</td>
+</tr>
+<tr>
+<td>Compiler</td>
+<td>GCC 13, C++20, <code>-O3 -march=x86-64-v2 -ffp-contract=off -flto</code></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.13; 3.11 and 3.12 are tested automatically</td>
+</tr>
+<tr>
+<td>Packages</td>
+<td><code>requirements.txt</code>; the versions used are below</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>-ffp-contract=off</code> keeps the compiled code independent of the processor it was built for. Results are bit-identical between optimized and sanitized builds.</p>
+<p><strong>What can differ between computers.</strong> The engine calls <code>exp</code> and <code>log</code> of the C library, and the calibration uses NumPy and its linear algebra library. Both choose their code by processor. The synthetic study was made on three numerical set-ups (AVX-512, AVX2, neither AVX2 nor FMA) and compared field by field:</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>Largest relative difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Times, prices, sizes, status and fills of all orders, fees, positions, net P&amp;L</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Fitted parameters</td>
+<td>4 · 10⁻¹⁴</td>
+</tr>
+<tr>
+<td>Forecast of a fill, reservation price, half spread</td>
+<td>1 · 10⁻¹⁵</td>
+</tr>
+<tr>
+<td>Signal α</td>
+<td>2 · 10⁻¹⁰, where it is close to zero</td>
+</tr>
+</tbody>
+</table></div>
+<p>A digest over <em>all</em> fields is therefore only comparable on one kind of processor. That is what <code>reproduce</code> and <code>prove</code> use, on the computer where the experiments were made. The automatic tests compare what was ordered, filled and earned.</p>
+<p>numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, matplotlib 3.11.2, pybind11 3.1.0, websockets 17.4, pytest 9.1.1.</p>
+<p>The engine hash covers every C++ source file. Line endings matter, so <code>.gitattributes</code> keeps them the same on every system.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Engine version</td>
+<td><code>378cc1541d6d</code></td>
+</tr>
+<tr>
+<td>Published results</td>
+<td>see "Data version" in the terminal, or <code>python -c "from quantlob.about import data_version; print(data_version())"</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="datasets">Datasets</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Study</th>
+<th>Data</th>
+<th>Hash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>itch_MSFT</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>46fc1299db5de875</code></td>
+</tr>
+<tr>
+<td><code>lobster_MSFT</code></td>
+<td>LOBSTER, 2012-06-21, ten levels</td>
+<td><code>810117b26507ddd6</code></td>
+</tr>
+<tr>
+<td><code>itch_AAPL</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>37f65fadf8c0c19d</code></td>
+</tr>
+<tr>
+<td><code>lobster_AAPL</code></td>
+<td>LOBSTER, 2012-06-21, ten levels</td>
+<td><code>57f32515915fe7f4</code></td>
+</tr>
+<tr>
+<td><code>itch_AMZN</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>f411d090bb5b7bd5</code></td>
+</tr>
+<tr>
+<td><code>lobster_AMZN</code></td>
+<td>LOBSTER, 2012-06-21, ten levels</td>
+<td><code>24726d87e51ad0cf</code></td>
+</tr>
+<tr>
+<td><code>itch_GOOG</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>b365923f72802eb3</code></td>
+</tr>
+<tr>
+<td><code>lobster_GOOG</code></td>
+<td>LOBSTER, 2012-06-21, ten levels</td>
+<td><code>17440fbc96f11f79</code></td>
+</tr>
+<tr>
+<td><code>itch_META</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>829e6b30efa1f087</code></td>
+</tr>
+<tr>
+<td><code>itch_NVDA</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>4d31f9c07b5f2ada</code></td>
+</tr>
+<tr>
+<td><code>itch_TSLA</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>d54ead346dbce32d</code></td>
+</tr>
+<tr>
+<td><code>itch_AVGO</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>924514e853c0d0be</code></td>
+</tr>
+<tr>
+<td><code>itch_INTC</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>19e325be6709b440</code></td>
+</tr>
+<tr>
+<td><code>lobster_INTC</code></td>
+<td>LOBSTER, 2012-06-21, ten levels</td>
+<td><code>81469beee6a8d91a</code></td>
+</tr>
+<tr>
+<td><code>itch_AMD</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>20077862c4c58b54</code></td>
+</tr>
+<tr>
+<td><code>itch_QCOM</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>2a1888d939492188</code></td>
+</tr>
+<tr>
+<td><code>itch_MU</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>8d7bf724c0e0f7d9</code></td>
+</tr>
+<tr>
+<td><code>itch_AMAT</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>df6601e1106d5011</code></td>
+</tr>
+<tr>
+<td><code>itch_CSCO</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>09eefc86f6ecd6b3</code></td>
+</tr>
+<tr>
+<td><code>itch_NFLX</code></td>
+<td>Nasdaq TotalView-ITCH, 2025-12-08 to 2025-12-12</td>
+<td><code>6806598db34f2725</code></td>
+</tr>
+<tr>
+<td><code>bitstamp_btcusd</code></td>
+<td>Bitstamp, 2026-12-22</td>
+<td><code>047aa4aba6cd9ae3</code></td>
+</tr>
+<tr>
+<td><code>bitstamp_ethusd</code></td>
+<td>Bitstamp, 2026-12-22</td>
+<td><code>de4359f594f861df</code></td>
+</tr>
+<tr>
+<td><code>demo_SYNTH</code></td>
+<td>synthetic, seed in the code</td>
+<td><code>703fe9d9b3990e6e</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A study over several days has one hash over all of them; the hash of every single day is in <code>results/published/index.json</code>. Equal hash, equal data. The Bitstamp recordings of 22 December 2026 cannot be made again by anybody else, so these two studies can be checked only against their published statistics.</p>
+<p>The Nasdaq parser verifies the checksum at the end of each day file. If your hash differs from the one here, the file, the symbol or the parser differs, and the program will say that an experiment ran on other data.</p>
+<h2 id="configuration-and-seeds">Configuration and seeds</h2>
+<p>Every run stores its complete configuration, so nothing depends on defaults that may change.</p>
+<ul>
+<li><code>experiments/MM-2026-NNNN/experiment.json</code>: configuration, data hash, engine hash, seed, results, and digests of orders, fills and equity.</li>
+<li><code>experiments/test_lock.json</code>: every opening of a locked test window with the configuration that opened it.</li>
+<li>Randomness exists in four places, all seeded: jitter of the delay (off by default), the probabilistic queue model, block bootstraps, Monte Carlo runs. The seed of a run is <code>config.seed</code>, by default 1.</li>
+<li>The synthetic market comes from seed and parameters in <code>python/quantlob/data/adapters.py</code>. The synthetic exchange messages for the tests come from <code>python/quantlob/live/synthetic.py</code>.</li>
+</ul>
+<h2 id="one-experiment-again">One experiment again</h2>
+<pre><code class="language-bash">python -m quantlob reproduce MM-2026-0138
+</code></pre>
+<p>runs the locked test of MSFT on 12 December 2025 again and compares every fill. Without the data it says what to install. On the synthetic market it works at once:</p>
+<pre><code class="language-bash">python -m quantlob reproduce DEMO-2026-0006
+</code></pre>
+<h2 id="expected-outputs">Expected outputs</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Experiment</th>
+<th>Market</th>
+<th>Strategy</th>
+<th>Net P&amp;L</th>
+<th>Passive fills</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DEMO-2026-0003</td>
+<td>synthetic</td>
+<td>Fixed spread</td>
+<td>+1,130.27</td>
+<td>1,361</td>
+</tr>
+<tr>
+<td>DEMO-2026-0006</td>
+<td>synthetic</td>
+<td>Signal-enhanced</td>
+<td>+1,171.92</td>
+<td>2,618</td>
+</tr>
+<tr>
+<td>MM-2026-0138</td>
+<td>MSFT, 2025-12-12</td>
+<td>Signal-enhanced</td>
+<td>−45.44</td>
+<td>186</td>
+</tr>
+</tbody>
+</table></div>
+<p>The synthetic market has predictable patterns built in. Its profit only shows that the pipeline can find one.</p>
+<h2 id="the-whole-study-of-a-market">The whole study of a market</h2>
+<pre><code class="language-bash">python -m quantlob study itch_MSFT --dry-run
+</code></pre>
+<p>rehearses on development data without touching the locked window or the registry. Without <code>--dry-run</code> it opens the test window, and the ledger refuses that a second time for another configuration. <code>lab</code> runs robustness, capacity and Monte Carlo, <code>cross</code> compares the markets, <code>validate</code> holds the models against the validation session, <code>report</code> writes the documents.</p>
+<p>One study takes minutes; all of them with the largest days take hours and up to 7 GB of memory.</p>
+<h2 id="live-sessions">Live sessions</h2>
+<p>A recorded session has to give the same tape, orders, fills and P&amp;L when it is replayed:</p>
+<pre><code class="language-bash">python -m quantlob live-report
+</code></pre>
+<p>lists the sessions on your computer and what their comparison said. What was measured in the moment, such as delays, is stored but not compared.</p>
+<h2 id="benchmark-methodology">Benchmark methodology</h2>
+<p>See <a href="benchmarks.html">Benchmarks</a>. Timings are not part of any result hash.</p><p class="src"><a href="https://github.com/Jaskaraniit/quantlob/blob/main/REPRODUCIBILITY.md">This page on GitHub</a></p></main></div>
+<footer><div><p><b>Research and simulation.</b> Paper execution is not real execution, model assumptions are not exchange reality, and past results do not promise future ones. No real order can be sent with this software.</p>
+<p>Data on this site: a synthetic market, marked DEMO DATA, and statistics of studies on exchange data. No market data of an exchange are published here. <a href="../docs/data.html">Data policy</a></p></div>
+<dl><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>Commit</dt><dd><a href="https://github.com/Jaskaraniit/quantlob/commit/8b845aa33010">8b845aa33010</a></dd></div><div><dt>Built</dt><dd>2026-12-23 23:42 UTC</dd></div><div><dt>Engine</dt><dd>378cc1541d6d</dd></div><div><dt>Data</dt><dd>df6b9bfdd4de</dd></div></dl></footer>
+</body>
+</html>

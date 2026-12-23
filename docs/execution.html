@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Execution, QUANTLOB</title>
+<meta name="description" content="Market microstructure research: order book replay, queue position, latency, fills, model validation and paper trading. No real orders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Crect width='17' height='17' fill='%23090a0a'/%3E%3Cpath d='M1 3h9M1 6h6M1 9h4' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M16 14H7M16 11h-6M16 8h-4' stroke='%23e76624' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to the content</a>
+<header class="bar"><a class="brand" href="../index.html"><svg viewBox="0 0 17 17" width="20" height="20" aria-hidden="true"><path d="M1 3h9M1 6h6M1 9h4" stroke="#338ced" stroke-width="2"/><path d="M16 14H7M16 11h-6M16 8h-4" stroke="#e76624" stroke-width="2"/></svg>QUANTLOB</a><nav aria-label="Main"><a href="../terminal/index.html">Terminal</a><a href="../docs/index.html">Documentation</a><a href="../research.html">Research</a><a href="../docs/architecture.html">Architecture</a><a href="https://github.com/Jaskaraniit/quantlob">GitHub</a></nav></header>
+<div class="doc"><nav class="menu" aria-label="Documentation"><h2>Start</h2><ul><li><a href="getting-started.html">Getting started</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="data.html">Data</a></li></ul><h2>Models</h2><ul><li><a href="order-book.html">Order book</a></li><li><a href="queue-model.html">Queue model</a></li><li><a href="latency-model.html">Latency model</a></li><li><a href="execution.html" aria-current=page>Execution</a></li><li><a href="strategies.html">Strategies</a></li></ul><h2>Research</h2><ul><li><a href="research.html">Research report</a></li><li><a href="results.html">All results</a></li><li><a href="audit.html">Screens and model check</a></li><li><a href="verification.html">Verification</a></li><li><a href="reproducibility.html">Reproducibility</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul><h2>Operation</h2><ul><li><a href="live.html">Live data</a></li><li><a href="paper.html">Paper trading</a></li><li><a href="deployment.html">Deployment</a></li><li><a href="limitations.html">Limitations</a></li></ul></nav><main id="content" class="text"><h1 id="execution">Execution</h1>
+<h2 id="the-life-of-an-order">The life of an order</h2>
+<p>Decision → risk check → delay → arrival → resting in the queue → filled, partly filled, cancelled or rejected.</p>
+<ul>
+<li><strong>Post-only.</strong> A quote that would trade on arrival is rejected, as exchanges do.</li>
+<li><strong>Requoting.</strong> A quote is replaced when the target price moves by more than the hysteresis. The new order goes to the back of its queue.</li>
+<li><strong>Late cancels.</strong> A cancel on its way does not protect the order. These fills are counted separately.</li>
+<li><strong>Aggressive orders</strong> happen only to flatten a position. They walk the visible book level by level.</li>
+</ul>
+<h2 id="costs">Costs</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th></th>
+<th>Model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fees</td>
+<td>A published schedule, per share or in basis points, with regulatory fees on sells. Not the bill of a particular member</td>
+</tr>
+<tr>
+<td>Impact of aggressive orders</td>
+<td>Beyond the visible book: η · σ · √(Q/V) ticks, of which a part stays. Coefficients are chosen, not estimated</td>
+</tr>
+<tr>
+<td>Impact of passive orders</td>
+<td>Off by default. Optional cost for the imbalance that our own size displays</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-the-pl-comes-from">Where the P&amp;L comes from</h2>
+<p>Every fill is split so that the parts add up to the cash account. If they do not, the run fails.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spread capture</td>
+<td>Distance of the fill from the mid at that moment</td>
+</tr>
+<tr>
+<td>Adverse selection</td>
+<td>Move of the mid against the position in the first second after a passive fill</td>
+</tr>
+<tr>
+<td>Inventory</td>
+<td>What the position earned or lost after that second</td>
+</tr>
+<tr>
+<td>Slippage</td>
+<td>Cost of aggressive orders against the mid</td>
+</tr>
+<tr>
+<td>Impact, fees</td>
+<td>As above</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Markouts</strong> follow the mid for 1 ms to 30 s after each fill. They answer the question of a market maker directly: was the fill worth having? Intervals come from a block bootstrap over time, because fills cluster.</p>
+<h2 id="what-is-not-modelled">What is not modelled</h2>
+<p>Nobody reacts to our orders. That is least believable for quotes that improve the price and for large size, so the share of such quotes is reported with every result. Other venues, hidden queue positions and exchange-specific order types are not modelled.</p><p class="src"><a href="https://github.com/Jaskaraniit/quantlob/blob/main/docs/execution.md">This page on GitHub</a></p></main></div>
+<footer><div><p><b>Research and simulation.</b> Paper execution is not real execution, model assumptions are not exchange reality, and past results do not promise future ones. No real order can be sent with this software.</p>
+<p>Data on this site: a synthetic market, marked DEMO DATA, and statistics of studies on exchange data. No market data of an exchange are published here. <a href="../docs/data.html">Data policy</a></p></div>
+<dl><div><dt>Version</dt><dd>1.0.0</dd></div><div><dt>Commit</dt><dd><a href="https://github.com/Jaskaraniit/quantlob/commit/8b845aa33010">8b845aa33010</a></dd></div><div><dt>Built</dt><dd>2026-12-23 23:42 UTC</dd></div><div><dt>Engine</dt><dd>378cc1541d6d</dd></div><div><dt>Data</dt><dd>df6b9bfdd4de</dd></div></dl></footer>
+</body>
+</html>
