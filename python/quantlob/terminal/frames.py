@@ -293,7 +293,8 @@ class View:
 
     @property
     def free(self) -> bool:
-        """May these data be passed on? Recorded coins and the synthetic market, yes; exchange files, no."""
+        """Does a build for this computer hold several windows? Recorded coins and the synthetic market, yes; days of Nasdaq, one short
+        window. Nothing of either is in the public build, see export.build(public=True)."""
         return self.ds.synthetic or self.ds.instrument.unit == "coins"
 
     @cached_property

@@ -23,8 +23,8 @@ redistribute = false
 get = "./scripts/download_lobster.sh"
 [source.bitstamp]
 name = "Bitstamp public order feed, self-recorded"
-license = "Recorded by this project from a public feed."
-redistribute = true
+license = "Recorded by this project from a public feed. No clear permission to pass it on was found, so it stays on this computer."
+redistribute = false
 get = "python python/quantlob/data/record_bitstamp.py --pairs {pair} --seconds 14400"
 [source.demo]
 name = "Synthetic order flow"
