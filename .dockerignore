@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+build
+data/*
+!data/README.md
+demo
+terminal
+node_modules
+**/__pycache__
+**/*.so
+.pytest_cache

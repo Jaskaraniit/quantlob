@@ -1,0 +1,15 @@
+# Render: New > Blueprint > this repository. The free plan sleeps after a while without visitors and starts again with the next one.
+services:
+  - type: web
+    name: quantlob
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: DEMO_MODE
+        value: "true"
+      - key: LIVE_ENABLED
+        value: "false"
+      - key: PAPER_ENABLED
+        value: "false"
