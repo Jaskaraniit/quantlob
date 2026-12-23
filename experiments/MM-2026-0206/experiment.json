@@ -1,0 +1,206 @@
+{
+ "id": "MM-2026-0206",
+ "created": "2026-12-22T20:21:37Z",
+ "role": "test",
+ "note": "locked test (primary)",
+ "dataset": {
+  "name": "itch_TSLA",
+  "sha": "d54ead346dbce32d",
+  "source": "Nasdaq TotalView-ITCH 5.0 sample, S120825-v50.txt.gz; Nasdaq TotalView-ITCH 5.0 sample, S120925-v50.txt.gz; Nasdaq TotalView-ITCH 5.0 sample, S121025-v50.txt.gz; Nasdaq TotalView-ITCH 5.0 sample, S121125-v50.txt.gz; Nasdaq TotalView-ITCH 5.0 sample, S121225-v50.txt.gz",
+  "synthetic": false,
+  "events": 39756180
+ },
+ "window": [
+  1765532700000053649,
+  1765554300000036585
+ ],
+ "strategy": "avellaneda_stoikov",
+ "parameters": {
+  "kind": 1,
+  "quote_qty": 100,
+  "base_half_spread": 0.5,
+  "gamma": 0.016666666666666666,
+  "k": 0.16691684137415597,
+  "A": 0.1681394661377085,
+  "spread_mult": 1.0,
+  "horizon_s": 60
+ },
+ "latency_ms": 1.0,
+ "latency": {
+  "feed_ns": 400000,
+  "decision_ns": 100000,
+  "network_ns": 400000,
+  "exchange_ns": 100000,
+  "jitter": 0.0
+ },
+ "fees": {
+  "maker_per_unit": -0.002,
+  "taker_per_unit": 0.003,
+  "sell_bps": 0.224,
+  "sell_per_unit": 0.000119
+ },
+ "queue_model": "fifo",
+ "signals": {},
+ "seed": 1,
+ "engine": "9e9c92371ea6",
+ "config": {
+  "tick": 100,
+  "price_scale": 10000.0,
+  "qty_scale": 1.0,
+  "seed": 1,
+  "equity_interval_ns": 1000000000,
+  "latency": {
+   "feed_ns": 400000,
+   "decision_ns": 100000,
+   "network_ns": 400000,
+   "exchange_ns": 100000,
+   "jitter": 0.0
+  },
+  "fees": {
+   "maker_per_unit": -0.002,
+   "taker_per_unit": 0.003,
+   "sell_bps": 0.224,
+   "sell_per_unit": 0.000119
+  },
+  "impact": {
+   "eta": 0.5,
+   "perm_frac": 0.3,
+   "horizon_s": 60.0,
+   "signal_kappa": 0.9066904388024037
+  },
+  "queue": {
+   "kind": 0,
+   "prob_power": 1.0,
+   "phi": 0.39697265625
+  },
+  "strategy": {
+   "kind": 1,
+   "quote_qty": 100,
+   "base_half_spread": 0.5,
+   "gamma": 0.016666666666666666,
+   "k": 0.16691684137415597,
+   "A": 0.1681394661377085,
+   "spread_mult": 1.0,
+   "horizon_s": 60
+  },
+  "risk": {
+   "max_pos": 1000,
+   "emergency_pos": 0,
+   "max_loss": 0.0
+  },
+  "features": {
+   "windows": [
+    10,
+    50,
+    100,
+    500
+   ],
+   "hawkes": [
+    [
+     1.6104745780467404,
+     1665.914259829302,
+     3527.2065663222643
+    ],
+    [
+     1.6403307894508714,
+     1705.7228900805628,
+     3630.9756956951733
+    ],
+    [
+     40.17629260194706,
+     16321.05324990127,
+     22267.944853449564
+    ],
+    [
+     55.37495636528318,
+     39076.07405704858,
+     60574.057660102895
+    ]
+   ]
+  },
+  "fill_coef": [
+   0.648935640247156,
+   -0.045650922449632786,
+   -0.31109752323905354,
+   0.6350204831841582,
+   -0.7962725096848284
+  ],
+  "t_start": 1765532700000053649,
+  "t_end": 1765554300000036585
+ },
+ "results": {
+  "pnl_spread_capture": 55.260000000000005,
+  "pnl_adverse_selection": -51.28500000000001,
+  "pnl_inventory": 70.37499999999997,
+  "pnl_slippage": -0.1,
+  "pnl_impact": -4.4469106753386285,
+  "pnl_fees": -2.0769115120000006,
+  "pnl_gross": 74.24999999999997,
+  "pnl_net": 67.72617781266135,
+  "sharpe_session": 1.3891657508531638,
+  "sharpe_lo": -0.09026989662536355,
+  "sharpe_hi": 3.3994942915246265,
+  "p_value": 0.0715,
+  "buckets": 360,
+  "max_drawdown": 31.15000000000009,
+  "quotes": 616973,
+  "fills": 28,
+  "maker_fills": 27,
+  "taker_fills": 1,
+  "fill_rate": 1.6208164700886425e-05,
+  "partial_fill_rate": 9.724898820531855e-06,
+  "cancel_rate": 0.9999935167341196,
+  "reject_rate": 8.104003539828746e-06,
+  "late_cancels": 7,
+  "quote_life_median_s": 0.001343037,
+  "time_to_fill_median_s": 0.0009445335,
+  "queue_ahead_all": 15.0,
+  "queue_ahead_filled": 1.0,
+  "volume": 658.0,
+  "maker_volume": 653.0,
+  "participation": 5.3062554494755905e-05,
+  "market_volume": 12306230.0,
+  "half_spread_captured_ticks": 8.462480857580397,
+  "effective_spread_ticks": 16.924961715160794,
+  "adverse_selection_ticks": -7.853751914241959,
+  "realized_half_spread_ticks": 0.6087289433384384,
+  "net_per_unit_ticks": 10.292732190374066,
+  "improving_quote_share": 0.41960183767228176,
+  "fill_reasons": {
+   "queue": 0.0,
+   "trade_through": 0.5957120980091883,
+   "crossing_order": 0.27565084226646247,
+   "hidden": 0.12863705972434916
+  },
+  "latency_cost": -0.75,
+  "inventory_mean": 2.4492592592592595,
+  "inventory_std": 7.072771171464248,
+  "inventory_max": 100.0,
+  "time_outside_half_limit": 0.0,
+  "final_position": 0.0,
+  "fill_prob_mean_predicted": 0.7958272616032833
+ },
+ "stats": {
+  "events": 9656960,
+  "batches": 7057121,
+  "decisions": 6895869,
+  "orders": 616979,
+  "cancels": 616976,
+  "rejects": 5,
+  "late_cancels": 7,
+  "reduces": 0,
+  "taker_orders": 1,
+  "unknown_ids": 0,
+  "final_risk_state": 3
+ },
+ "primary": true,
+ "digest": {
+  "fills": "1da824acf1d1a90a",
+  "orders": "e8da9aa4656f2a3e",
+  "equity": "6c365367b346f676",
+  "mids_after": "e8ecc1bd752c2700",
+  "net": 67.72617781266135,
+  "n_fills": 28,
+  "n_orders": 616979
+ }
+}

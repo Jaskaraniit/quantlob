@@ -1,0 +1,194 @@
+{
+ "id": "MM-2026-0021",
+ "created": "2026-12-22T01:38:57Z",
+ "role": "test",
+ "note": "locked test",
+ "dataset": {
+  "name": "lobster_MSFT",
+  "sha": "810117b26507ddd6",
+  "source": "LOBSTER sample, NASDAQ, MSFT_2012-06-21_34200000_57600000_message_10.csv",
+  "synthetic": false,
+  "events": 676130
+ },
+ "window": [
+  49631999999999,
+  56700000000000
+ ],
+ "strategy": "fixed",
+ "parameters": {
+  "kind": 0,
+  "quote_qty": 100,
+  "base_half_spread": 0.5,
+  "gamma": 0.05,
+  "k": 1.1678782713488658,
+  "A": 0.0393890373199815
+ },
+ "latency_ms": 1.0,
+ "latency": {
+  "feed_ns": 400000,
+  "decision_ns": 100000,
+  "network_ns": 400000,
+  "exchange_ns": 100000,
+  "jitter": 0.0
+ },
+ "fees": {
+  "maker_per_unit": -0.002,
+  "taker_per_unit": 0.003,
+  "sell_bps": 0.224,
+  "sell_per_unit": 0.000119
+ },
+ "queue_model": "fifo",
+ "signals": {},
+ "seed": 1,
+ "engine": "a21daceed345",
+ "config": {
+  "tick": 100,
+  "price_scale": 10000.0,
+  "qty_scale": 1.0,
+  "seed": 1,
+  "equity_interval_ns": 1000000000,
+  "latency": {
+   "feed_ns": 400000,
+   "decision_ns": 100000,
+   "network_ns": 400000,
+   "exchange_ns": 100000,
+   "jitter": 0.0
+  },
+  "fees": {
+   "maker_per_unit": -0.002,
+   "taker_per_unit": 0.003,
+   "sell_bps": 0.224,
+   "sell_per_unit": 0.000119
+  },
+  "impact": {
+   "eta": 0.5,
+   "perm_frac": 0.3,
+   "horizon_s": 60.0,
+   "signal_kappa": 0.12049209254306101
+  },
+  "queue": {
+   "kind": 0,
+   "prob_power": 1.0,
+   "phi": 0.16552734375
+  },
+  "strategy": {
+   "kind": 0,
+   "quote_qty": 100,
+   "base_half_spread": 0.5,
+   "gamma": 0.05,
+   "k": 1.1678782713488658,
+   "A": 0.0393890373199815
+  },
+  "risk": {
+   "max_pos": 1000,
+   "emergency_pos": 0,
+   "max_loss": 0.0
+  },
+  "features": {
+   "windows": [
+    10,
+    50,
+    100,
+    500
+   ],
+   "hawkes": [
+    [
+     0.08826347222257037,
+     427.2962247364778,
+     904.9725403417015
+    ],
+    [
+     0.10757156813835951,
+     293.61082558249853,
+     650.3889214039864
+    ],
+    [
+     3.882967063617374,
+     1299.6812783807557,
+     1837.3666306724197
+    ],
+    [
+     4.2158277150659575,
+     1718.7433524080604,
+     2439.7926068233305
+    ]
+   ]
+  },
+  "fill_coef": [
+   -0.6834733313136001,
+   -0.45453126620608375,
+   -0.8030556490372154,
+   0.5443784877247044,
+   -0.06699470674898289
+  ],
+  "t_start": 49631999999999,
+  "t_end": 56700000000000
+ },
+ "results": {
+  "pnl_spread_capture": 285.42,
+  "pnl_adverse_selection": -381.21000000000004,
+  "pnl_inventory": 40.189999999999955,
+  "pnl_slippage": -3.5,
+  "pnl_impact": -1.4098966108774784,
+  "pnl_fees": 85.769399256,
+  "pnl_gross": -59.100000000000065,
+  "pnl_net": 25.259502645122456,
+  "sharpe_session": 0.35037256823629914,
+  "sharpe_lo": -1.9066679601574636,
+  "sharpe_hi": 2.556166029789713,
+  "p_value": 0.38,
+  "buckets": 118,
+  "max_drawdown": 67.33795497928993,
+  "quotes": 1115,
+  "fills": 604,
+  "maker_fills": 603,
+  "taker_fills": 1,
+  "fill_rate": 0.4977578475336323,
+  "partial_fill_rate": 0.0053811659192825115,
+  "cancel_rate": 0.5076233183856502,
+  "reject_rate": 0.03875968992248062,
+  "late_cancels": 93,
+  "quote_life_median_s": 3.684896712,
+  "time_to_fill_median_s": 6.434168174,
+  "queue_ahead_all": 14699.0,
+  "queue_ahead_filled": 13959.0,
+  "volume": 55742.0,
+  "maker_volume": 55042.0,
+  "participation": 0.01863954548794789,
+  "market_volume": 2952969.0,
+  "half_spread_captured_ticks": 0.5185494713128156,
+  "effective_spread_ticks": 1.0370989426256312,
+  "adverse_selection_ticks": -0.6925802114748736,
+  "realized_half_spread_ticks": -0.17403074016205805,
+  "net_per_unit_ticks": 0.04531502752883365,
+  "improving_quote_share": 0.03451909450964718,
+  "fill_reasons": {
+   "queue": 0.8671378220268157,
+   "trade_through": 0.004541986119690419,
+   "crossing_order": 0.052578031321536295,
+   "hidden": 0.07574216053195738
+  },
+  "latency_cost": 49.135,
+  "inventory_mean": 218.73829395954166,
+  "inventory_std": 421.44038352503327,
+  "inventory_max": 1000.0,
+  "time_outside_half_limit": 0.31744235393973685,
+  "final_position": 0.0,
+  "fill_prob_mean_predicted": 0.2962739938178993
+ },
+ "stats": {
+  "events": 201722,
+  "batches": 180881,
+  "decisions": 175621,
+  "orders": 1161,
+  "cancels": 659,
+  "rejects": 45,
+  "late_cancels": 93,
+  "reduces": 0,
+  "taker_orders": 1,
+  "unknown_ids": 0,
+  "final_risk_state": 3
+ },
+ "primary": false,
+ "void": "Simulator bug: fills were credited when the exchange executed an order behind us while real orders were still ahead (queue jump). 36% of MSFT queue fills on the validation window were affected and earned about +1.1 ticks each."
+}

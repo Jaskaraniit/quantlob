@@ -1,0 +1,193 @@
+{
+ "id": "MM-2026-0064",
+ "created": "2026-12-22T04:24:51Z",
+ "role": "test",
+ "note": "locked test",
+ "dataset": {
+  "name": "bitstamp_btcusd",
+  "sha": "047aa4aba6cd9ae3",
+  "source": "Bitstamp public L3 feed, bitstamp_btcusd_20261222T022126.csv.gz",
+  "synthetic": false,
+  "events": 2781174
+ },
+ "window": [
+  1797910954580433149,
+  1797912966081000000
+ ],
+ "strategy": "avellaneda_stoikov",
+ "parameters": {
+  "kind": 1,
+  "quote_qty": 2194228,
+  "base_half_spread": 0.5,
+  "gamma": 0.00019283836639950717,
+  "k": 0.0010532383656666926,
+  "A": 0.09588598236574512,
+  "spread_mult": 0.5,
+  "horizon_s": 240
+ },
+ "latency_ms": 1.0,
+ "latency": {
+  "feed_ns": 400000,
+  "decision_ns": 100000,
+  "network_ns": 400000,
+  "exchange_ns": 100000,
+  "jitter": 0.0
+ },
+ "fees": {
+  "maker_bps": 8.0,
+  "taker_bps": 12.0
+ },
+ "queue_model": "fifo",
+ "signals": {},
+ "seed": 1,
+ "engine": "c897c199f6d1",
+ "config": {
+  "tick": 1,
+  "price_scale": 100,
+  "qty_scale": 100000000.0,
+  "seed": 1,
+  "equity_interval_ns": 1000000000,
+  "latency": {
+   "feed_ns": 400000,
+   "decision_ns": 100000,
+   "network_ns": 400000,
+   "exchange_ns": 100000,
+   "jitter": 0.0
+  },
+  "fees": {
+   "maker_bps": 8.0,
+   "taker_bps": 12.0
+  },
+  "impact": {
+   "eta": 0.5,
+   "perm_frac": 0.3,
+   "horizon_s": 60.0,
+   "signal_kappa": 129.50829584090374
+  },
+  "queue": {
+   "kind": 0,
+   "prob_power": 1.0,
+   "phi": 0.14794921875
+  },
+  "strategy": {
+   "kind": 1,
+   "quote_qty": 2194228,
+   "base_half_spread": 0.5,
+   "gamma": 0.00019283836639950717,
+   "k": 0.0010532383656666926,
+   "A": 0.09588598236574512,
+   "spread_mult": 0.5,
+   "horizon_s": 240
+  },
+  "risk": {
+   "max_pos": 21942280,
+   "emergency_pos": 0,
+   "max_loss": 0.0
+  },
+  "features": {
+   "windows": [
+    10,
+    50,
+    100,
+    500
+   ],
+   "hawkes": [
+    [
+     0.34819915823397807,
+     2.9415133922680967,
+     31.36958106096785
+    ],
+    [
+     0.07845563681488184,
+     8.858988932742518,
+     56.884816060280244
+    ],
+    [
+     47.43124773768353,
+     12.85673981287495,
+     18.18095476600586
+    ],
+    [
+     39.85598266700374,
+     11.58165473190722,
+     14.928024720707345
+    ]
+   ]
+  },
+  "fill_coef": [
+   1.3879097315100282,
+   -0.2452965034338479,
+   -0.01740409855456204,
+   -0.06269812645539917,
+   0.019177134213354846
+  ],
+  "t_start": 1797910954580433149,
+  "t_end": 1797912966081000000
+ },
+ "results": {
+  "pnl_spread_capture": 0.57751516115,
+  "pnl_adverse_selection": -0.09388074650000003,
+  "pnl_inventory": 0.36565381239999983,
+  "pnl_slippage": -2.046675e-05,
+  "pnl_impact": -0.02284440338202066,
+  "pnl_fees": -8.467607155857962,
+  "pnl_gross": 0.8492677602999998,
+  "pnl_net": -7.6411837989399825,
+  "sharpe_session": -2.4189816005374927,
+  "sharpe_lo": -4.2431949455973195,
+  "sharpe_hi": -0.6152962674357235,
+  "p_value": 1.0,
+  "buckets": 34,
+  "max_drawdown": 7.641183798939789,
+  "quotes": 16155,
+  "fills": 19,
+  "maker_fills": 18,
+  "taker_fills": 1,
+  "fill_rate": 0.0009904054472299599,
+  "partial_fill_rate": 0.0004333023831631074,
+  "cancel_rate": 0.9994428969359331,
+  "reject_rate": 0.0,
+  "late_cancels": 2,
+  "quote_life_median_s": 0.033,
+  "time_to_fill_median_s": 0.0115,
+  "queue_ahead_all": 0.0,
+  "queue_ahead_filled": 0.0,
+  "volume": 0.22915182,
+  "maker_volume": 0.22505847,
+  "participation": 0.00823546963028844,
+  "market_volume": 27.32794608,
+  "half_spread_captured_ticks": 256.6067214222153,
+  "effective_spread_ticks": 513.2134428444306,
+  "adverse_selection_ticks": -41.7139361606786,
+  "realized_half_spread_ticks": 214.8927852615367,
+  "net_per_unit_ticks": -3334.550779016279,
+  "improving_quote_share": 0.5069082714371959,
+  "fill_reasons": {
+   "queue": 0.0,
+   "trade_through": 0.019401891428480783,
+   "crossing_order": 0.9805981085715192,
+   "hidden": 0.0
+  },
+  "latency_cost": 0.0,
+  "inventory_mean": -0.0002803941500994037,
+  "inventory_std": 0.0014775247772893356,
+  "inventory_max": 0.02194228,
+  "time_outside_half_limit": 0.0,
+  "final_position": 0.0,
+  "fill_prob_mean_predicted": 0.5649547166178316
+ },
+ "stats": {
+  "events": 844878,
+  "batches": 591029,
+  "decisions": 515855,
+  "orders": 16156,
+  "cancels": 16148,
+  "rejects": 0,
+  "late_cancels": 2,
+  "reduces": 0,
+  "taker_orders": 1,
+  "unknown_ids": 0,
+  "final_risk_state": 3
+ },
+ "primary": false
+}

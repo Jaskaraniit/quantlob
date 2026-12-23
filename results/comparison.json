@@ -1,0 +1,206 @@
+{
+ "title": "Version 4 against version 5.",
+ "method": "Same machine, same data, versions alternating on fresh servers, best of 7 runs for the engine, median of 7 loads for the page. All results are bit-identical.",
+ "note": "Version 4 against version 5. Same machine, same data, alternating.",
+ "rows": [
+  {
+   "key": "sim_v5",
+   "name": "Simulation, MSFT day 2012, one run",
+   "before": 23.48,
+   "after": 23.02,
+   "unit": "ms",
+   "change": -1.9591141396933631,
+   "better": true,
+   "why": "Rare branches moved out of the way. Version 3 needed 22.08 ms: 4% are still the price of commands and live data"
+  },
+  {
+   "key": "tape_v5",
+   "name": "Simulation from a compiled tape",
+   "before": 12.34,
+   "after": 11.76,
+   "unit": "ms",
+   "change": -4.700162074554292,
+   "better": true,
+   "why": "The same. Version 3 needed 11.73 ms"
+  },
+  {
+   "key": "orders_first",
+   "name": "Terminal: first look at our orders, MSFT 2025",
+   "before": 1.66,
+   "after": 0.8,
+   "unit": "s",
+   "change": -51.80722891566265,
+   "better": true,
+   "why": "The engine writes down what the screens need while it runs, once"
+  },
+  {
+   "key": "orders_first_nvda",
+   "name": "Terminal: first look at our orders, NVDA, 16 million messages",
+   "before": 14.7,
+   "after": 8.2,
+   "unit": "s",
+   "change": -44.21768707482994,
+   "better": true,
+   "why": "The same"
+  },
+  {
+   "key": "orders_next_nvda",
+   "name": "Terminal: our orders of the next window, NVDA",
+   "before": 0.53,
+   "after": 0.14,
+   "unit": "s",
+   "change": -73.58490566037736,
+   "better": true,
+   "why": "Any window is cut from an index instead of from the start of the day"
+  },
+  {
+   "key": "memory_nvda",
+   "name": "Server memory with NVDA open, at most",
+   "before": 7293,
+   "after": 3359,
+   "unit": "MB",
+   "change": -53.94213629507747,
+   "better": true,
+   "why": "Features are kept for our own orders only, not for every market message"
+  },
+  {
+   "key": "live4",
+   "name": "Live chain, four paper accounts, one message at a time",
+   "before": 9097,
+   "after": 9648,
+   "unit": "messages/s",
+   "change": 6.056941848961195,
+   "better": true,
+   "why": "Unchanged, health and alerts included"
+  },
+  {
+   "key": "load_view",
+   "name": "Page load, Market View",
+   "before": 695,
+   "after": 695,
+   "unit": "ms",
+   "change": 0.0,
+   "better": true,
+   "why": "Unchanged"
+  },
+  {
+   "key": "load_center",
+   "name": "Page load, Command Center",
+   "before": 467,
+   "after": 617,
+   "unit": "ms",
+   "change": 32.11991434689507,
+   "better": false,
+   "why": "Slower: it now draws the open market, not only tiles"
+  }
+ ],
+ "earlier": {
+  "title": "Version 2 against version 3.",
+  "method": "Same machine, same data, versions alternating, best of several runs (browser: median of 9 loads). Net P&L of all compared runs is identical.",
+  "remark": "New in version 3: a jump to any other time of the day, which loads the messages of that time from the local server, takes 61 ms (median, stocks of 2012). On the largest day, NVDA on 12 December 2025, the first jump takes about 2 seconds, and our own orders follow after about 17, because the engine first has to run that day again. Version 2 loaded a whole session into the page, which was never tried with a day of that size (14.8 million messages while the strategies trade).",
+  "note": "Version 2 against version 3. Same machine, same data, alternating runs.",
+  "day_jump_ms": 61.09999999962747,
+  "rows": [
+   {
+    "key": "sim_single",
+    "name": "Simulation, MSFT day 2012, signal strategy, one run",
+    "before": 11.039680838414505,
+    "after": 11.03810673176388,
+    "unit": "M events/s",
+    "change": -0.014258624625692929,
+    "better": true,
+    "why": "Engine code of the simulation unchanged"
+   },
+   {
+    "key": "sweep_msft",
+    "name": "One configuration in a sweep, MSFT, one thread",
+    "before": 9.173691041723941,
+    "after": 9.38061425002464,
+    "unit": "ms",
+    "change": 2.2556156225402333,
+    "better": true,
+    "why": "Unchanged"
+   },
+   {
+    "key": "sweep_btc",
+    "name": "One configuration in a sweep, Bitcoin, one thread",
+    "before": 51.181253750049414,
+    "after": 50.603338875059,
+    "unit": "ms",
+    "change": -1.1291534158438907,
+    "better": true,
+    "why": "Unchanged"
+   },
+   {
+    "key": "book",
+    "name": "Order book alone, MSFT day 2012",
+    "before": 35.07887389878059,
+    "after": 34.5459826668925,
+    "unit": "M events/s",
+    "change": -1.5191229724926207,
+    "better": true,
+    "why": "Unchanged"
+   },
+   {
+    "key": "startup",
+    "name": "Start Python and open a prepared day",
+    "before": 92.34246100095334,
+    "after": 110.63962600019295,
+    "unit": "ms",
+    "change": 19.814465415915993,
+    "better": false,
+    "why": "The market registry is read as well"
+   },
+   {
+    "key": "mem_day",
+    "name": "Peak memory, one MSFT day",
+    "before": 64.47265625,
+    "after": 64.53515625,
+    "unit": "MB",
+    "change": 0.0969403211148137,
+    "better": true,
+    "why": ""
+   },
+   {
+    "key": "load",
+    "name": "Terminal: page load until the order book shows, start market",
+    "before": 311.80000000074506,
+    "after": 560.5,
+    "unit": "ms",
+    "change": 79.7626683767353,
+    "better": false,
+    "why": "Slower: the first screen has more charts, and the start market is a six-hour day of 2025 instead of a two-hour window of 2012"
+   },
+   {
+    "key": "open",
+    "name": "Terminal: switch to a market of 2012",
+    "before": 166.19999999925494,
+    "after": 123.20000000111759,
+    "unit": "ms",
+    "change": -25.872442838947123,
+    "better": true,
+    "why": "Only the window at the clock is loaded instead of the whole session"
+   },
+   {
+    "key": "heap",
+    "name": "Terminal: memory of the page, MSFT 2012",
+    "before": 38.362004,
+    "after": 42.283738,
+    "unit": "MB",
+    "change": 10.222964368597639,
+    "better": false,
+    "why": "Data of 23 instead of 7 studies in the index; order events no longer grow with the length of the day"
+   },
+   {
+    "key": "seek",
+    "name": "Terminal: jump inside the loaded messages, MSFT 2012",
+    "before": 0.5,
+    "after": 0.2999999988824129,
+    "unit": "ms",
+    "change": -40.00000022351742,
+    "better": true,
+    "why": "Price levels are found by binary search"
+   }
+  ]
+ }
+}

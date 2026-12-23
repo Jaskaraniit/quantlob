@@ -1,0 +1,193 @@
+{
+ "created": "2026-12-23 18:31",
+ "computer": "x86_64, 4 cores, Python 3.13.18",
+ "input": "75 s of Bitstamp BTC/USD and ETH/USD, order by order, 30,000 messages",
+ "kind": "MEASURED",
+ "chain": [
+  {
+   "burst": 1,
+   "accounts": 0,
+   "recorded": false,
+   "messages": 29066,
+   "seconds": 2.4801755339999545,
+   "messages_per_s": 11719.331797908355,
+   "events_per_s": 11684.253635573736,
+   "us_per_message": 85.3290970205723,
+   "cpu_share": 0.9995896504154634,
+   "decisions_per_s": 0,
+   "trades_per_s": 12.499115314634246,
+   "rss_mb": 76.00390625
+  },
+  {
+   "burst": 1,
+   "accounts": 1,
+   "recorded": false,
+   "messages": 29066,
+   "seconds": 2.6678903940000964,
+   "messages_per_s": 10894.75042354343,
+   "events_per_s": 10862.140388215272,
+   "us_per_message": 91.78732519094807,
+   "cpu_share": 0.9996280683035825,
+   "decisions_per_s": 8176.872651537877,
+   "trades_per_s": 11.61966776060849,
+   "rss_mb": 76.12890625
+  },
+  {
+   "burst": 1,
+   "accounts": 4,
+   "recorded": false,
+   "messages": 29066,
+   "seconds": 3.012794760000361,
+   "messages_per_s": 9647.520762415465,
+   "events_per_s": 9618.64391983891,
+   "us_per_message": 103.65357324710524,
+   "cpu_share": 0.9987357718318787,
+   "decisions_per_s": 28963.141186553825,
+   "trades_per_s": 10.289449653714973,
+   "rss_mb": 82.58984375
+  },
+  {
+   "burst": 1,
+   "accounts": 4,
+   "recorded": true,
+   "messages": 29066,
+   "seconds": 6.813186212999881,
+   "messages_per_s": 4266.139085489943,
+   "events_per_s": 4253.0761811134,
+   "us_per_message": 234.403984483585,
+   "cpu_share": 1.1107765887214467,
+   "decisions_per_s": 12807.517257271465,
+   "trades_per_s": 4.550000400818421,
+   "seal_s": 0.050349573999938,
+   "raw_mb_per_s": 2.112977915168609,
+   "bytes_per_message": 138.32171609440584,
+   "rss_mb": 91.65625
+  },
+  {
+   "burst": 64,
+   "accounts": 4,
+   "recorded": true,
+   "messages": 29066,
+   "seconds": 0.9061722199999167,
+   "messages_per_s": 32075.580511619162,
+   "events_per_s": 31977.36518561854,
+   "us_per_message": 31.176364824878437,
+   "cpu_share": 1.1046435091555689,
+   "decisions_per_s": 96295.1612001613,
+   "trades_per_s": 34.20983265190236,
+   "seal_s": 0.05053719800025647,
+   "raw_mb_per_s": 15.88672846316269,
+   "bytes_per_message": 138.32113121860593,
+   "rss_mb": 91.24609375
+  }
+ ],
+ "stress": [
+  {
+   "speed": 1,
+   "messages": 3574,
+   "messages_per_s": 447.37309520746817,
+   "seconds": 7.9891810039998745,
+   "delay_ms": {
+    "p50": 0.5452680001797328,
+    "p90": 0.8304406000851473,
+    "p99": 1.3331993601388357,
+    "max": 2.248445000303967
+   },
+   "largest_burst": 12,
+   "cpu": 0.10846051147998419,
+   "lasted_s": 7.988857708,
+   "keeps_up": true,
+   "rss_mb": 77.55859375
+  },
+  {
+   "speed": 10,
+   "messages": 29066,
+   "messages_per_s": 4042.459521944797,
+   "seconds": 7.1907312809998984,
+   "delay_ms": {
+    "p50": 0.5530186499740353,
+    "p90": 1.1786127701677973,
+    "p99": 1.9247133450570164,
+    "max": 3.560034600084361
+   },
+   "largest_burst": 46,
+   "cpu": 0.6076009315692938,
+   "lasted_s": 7.1901771291,
+   "keeps_up": true,
+   "rss_mb": 81.07421875
+  },
+  {
+   "speed": 30,
+   "messages": 29066,
+   "messages_per_s": 12127.378565834391,
+   "seconds": 2.397529542999564,
+   "delay_ms": {
+    "p50": 1.2092449163516594,
+    "p90": 2.6951510062686705,
+    "p99": 4.806521818182456,
+    "max": 6.860699233312673
+   },
+   "largest_burst": 140,
+   "cpu": 1.0568804381988217,
+   "lasted_s": 2.3967257097,
+   "keeps_up": true,
+   "rss_mb": 81.2890625
+  },
+  {
+   "speed": 60,
+   "messages": 29066,
+   "messages_per_s": 24254.757131668783,
+   "seconds": 1.2002571879997959,
+   "delay_ms": {
+    "p50": 2.2423668080078785,
+    "p90": 4.758196429590522,
+    "p99": 6.7802212799611175,
+    "max": 7.951364533067218
+   },
+   "largest_burst": 240,
+   "cpu": 1.1051473486366037,
+   "lasted_s": 1.19836285485,
+   "keeps_up": true,
+   "rss_mb": 81.37109375
+  },
+  {
+   "speed": 100,
+   "messages": 29066,
+   "messages_per_s": 40424.59521944797,
+   "seconds": 0.7273474609996811,
+   "delay_ms": {
+    "p50": 6.019111334985339,
+    "p90": 13.461003138837247,
+    "p99": 19.572185741470864,
+    "max": 23.924014309770868
+   },
+   "largest_burst": 583,
+   "cpu": 1.1201379157634226,
+   "lasted_s": 0.71901771291,
+   "keeps_up": true,
+   "rss_mb": 81.7109375
+  },
+  {
+   "speed": 150,
+   "messages": 29066,
+   "messages_per_s": 60636.89282917196,
+   "seconds": 0.5269780969997555,
+   "delay_ms": {
+    "p50": 31.74152991979397,
+    "p90": 52.17983043873675,
+    "p99": 64.06711119194134,
+    "max": 69.13960206637331
+   },
+   "largest_burst": 2000,
+   "cpu": 1.1549491534185763,
+   "lasted_s": 0.47934514194,
+   "keeps_up": false,
+   "rss_mb": 84.75
+  }
+ ],
+ "browser": {
+  "wire_ms": 2.8046579139704195,
+  "book_ms": 0.7913404535516171,
+  "draw_ms": 0.694451295799844
+ }
+}

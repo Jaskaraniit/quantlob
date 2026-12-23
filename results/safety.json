@@ -1,0 +1,211 @@
+{
+ "impossible": true,
+ "bad": [],
+ "files": 148,
+ "lines": 25483,
+ "addresses": {
+  "https://api.binance.com": {
+   "what": "Binance.com public book snapshot and server time: not used here, see above",
+   "kind": "market data",
+   "at": [
+    "python/quantlob/live/venues.py:205"
+   ]
+  },
+  "https://api.binance.us": {
+   "what": "Binance.US public book snapshot (/api/v3/depth) and server time (/api/v3/time)",
+   "kind": "market data",
+   "at": [
+    "python/quantlob/live/venues.py:205"
+   ]
+  },
+  "https://emi.nasdaq.com/ITCH/": {
+   "what": "Nasdaq sample files of finished days",
+   "kind": "files",
+   "at": [
+    "python/quantlob/data/itch.py:25"
+   ]
+  },
+  "https://fonts.googleapis.com": {
+   "what": "fonts of the page; it works without them",
+   "kind": "fonts",
+   "at": [
+    "python/quantlob/terminal/public.py:38",
+    "python/quantlob/terminal/static/index.html:8",
+    "python/quantlob/terminal/static/index.html:10"
+   ]
+  },
+  "https://fonts.gstatic.com": {
+   "what": "fonts of the page; it works without them",
+   "kind": "fonts",
+   "at": [
+    "python/quantlob/terminal/public.py:38",
+    "python/quantlob/terminal/static/index.html:9"
+   ]
+  },
+  "https://www.bitstamp.net/api/v2/order_book/": {
+   "what": "Bitstamp public book snapshot",
+   "kind": "market data",
+   "at": [
+    "python/quantlob/data/record_bitstamp.py:27",
+    "python/quantlob/live/venues.py:190"
+   ]
+  },
+  "wss://stream.binance.com:443": {
+   "what": "Binance.com public WebSocket: refuses connections from this location, so it is not used here",
+   "kind": "market data",
+   "at": [
+    "python/quantlob/live/venues.py:205"
+   ]
+  },
+  "wss://stream.binance.us": {
+   "what": "Binance.US public WebSocket: sizes per price, trades",
+   "kind": "market data",
+   "at": [
+    "python/quantlob/live/venues.py:205"
+   ]
+  },
+  "wss://ws.bitstamp.net": {
+   "what": "Bitstamp public WebSocket: full order book by order, trades",
+   "kind": "market data",
+   "at": [
+    "python/quantlob/data/record_bitstamp.py:26",
+    "python/quantlob/live/venues.py:170"
+   ]
+  }
+ },
+ "calls": [
+  {
+   "file": "python/quantlob/data/itch.py",
+   "line": 50,
+   "call": "urlopen",
+   "bad": null
+  },
+  {
+   "file": "python/quantlob/data/itch.py",
+   "line": 50,
+   "call": "Request",
+   "bad": null
+  },
+  {
+   "file": "python/quantlob/data/record_bitstamp.py",
+   "line": 32,
+   "call": "urlopen",
+   "bad": null
+  },
+  {
+   "file": "python/quantlob/data/record_bitstamp.py",
+   "line": 89,
+   "call": "connect",
+   "bad": null
+  },
+  {
+   "file": "python/quantlob/live/connection.py",
+   "line": 21,
+   "call": "connect",
+   "bad": null
+  },
+  {
+   "file": "python/quantlob/live/venues.py",
+   "line": 37,
+   "call": "Request",
+   "bad": null
+  },
+  {
+   "file": "python/quantlob/live/venues.py",
+   "line": 38,
+   "call": "urlopen",
+   "bad": null
+  },
+  {
+   "file": "python/quantlob/research/check.py",
+   "line": 96,
+   "call": "urlopen",
+   "bad": null
+  },
+  {
+   "file": "python/quantlob/terminal/static/app.js",
+   "line": 331,
+   "call": "fetch",
+   "bad": null
+  },
+  {
+   "file": "python/quantlob/terminal/static/live.js",
+   "line": 74,
+   "call": "EventSource",
+   "bad": null
+  },
+  {
+   "file": "python/quantlob/terminal/static/shell.js",
+   "line": 187,
+   "call": "fetch",
+   "bad": null
+  }
+ ],
+ "environment": [
+  "QL_PYTHON",
+  "QUANTLOB_BINANCE"
+ ],
+ "words_not_searched": [
+  "python/quantlob/safety.py",
+  "tests/test_safety.py",
+  "tests/test_live.py",
+  "tests/v5_live.test.js"
+ ],
+ "verdict": "REAL ORDER SUBMISSION = IMPOSSIBLE",
+ "market_data_api": [
+  "configured",
+  "connect",
+  "disconnect",
+  "greet",
+  "health",
+  "hello",
+  "instrument",
+  "instruments",
+  "normalizer",
+  "record",
+  "route",
+  "snapshot",
+  "snapshot_url",
+  "stream",
+  "subscribe",
+  "time",
+  "unsubscribe",
+  "url",
+  "waiting"
+ ],
+ "gateway": [],
+ "page_requests": {
+  "live": [
+   "close",
+   "command",
+   "compare",
+   "kill",
+   "open",
+   "record",
+   "settings",
+   "start"
+  ],
+  "recordings": [
+   "discard",
+   "restore"
+  ],
+  "research": [
+   "/api/enginetest",
+   "/api/reproduce",
+   "/api/simulate",
+   "/api/view"
+  ]
+ },
+ "paper_api": [
+  "PaperAccount.feed",
+  "PaperAccount.idle",
+  "PaperAccount.stop",
+  "PaperAccount.flatten",
+  "PaperAccount.resume",
+  "PaperAccount.watch",
+  "PaperAccount.order",
+  "PaperAccount.cancel",
+  "PaperAccount.finish"
+ ],
+ "explanation": "Orders exist only inside the simulator of this computer (_core.LiveSession). The exchange adapters can subscribe to public channels and read public pages; they have no function for an order, and the program neither reads nor stores a key."
+}

@@ -1,0 +1,45 @@
+{
+ "engine": "78016d2685fe",
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "threads": 1,
+ "real": {
+  "dataset": "MSFT, full NASDAQ day",
+  "events": 676130,
+  "book_events_per_s": 33857524.98232746,
+  "sim_events_per_s": 9749405.400704063,
+  "sim_seconds": 0.06935089599937783,
+  "orders": 3435,
+  "orders_per_s": 49530.72271814364
+ },
+ "synthetic": {
+  "commands": 1000000,
+  "events": 1067819,
+  "matching_cmds_per_s": 9209787,
+  "book_events_per_s": 23711922,
+  "tape_events_per_s": 12788153,
+  "tape_compile_s": 0.1489,
+  "sim_events_per_s": 5460434,
+  "sim_seconds": 0.1956,
+  "orders": 74513,
+  "orders_per_s": 381032,
+  "fills": 30780,
+  "peak_rss_mb": 126.0
+ },
+ "python_reference_events_per_s": 197418.01022832686,
+ "speedup_over_python": 49.78250254071559,
+ "sweep_events_per_s": 13671818.603302099,
+ "tape_compile_ms": 97.25591699952929,
+ "frozen_sim_events_per_s": 8527070.60206559,
+ "decisions_per_s": 10755832.598916864,
+ "boundary_us": 19.946099996559497,
+ "metrics_ms": 6.338861999211076,
+ "peak_memory_mb": 71.72265625,
+ "large": {
+  "dataset": "NVDA, 2025-12-12",
+  "events": 16217771,
+  "book_events_per_s": 8271667.258842381,
+  "sim_events_per_s": 4482888.202334501,
+  "sim_seconds": 3.6177058779994695,
+  "day_seconds": 24299.921711679
+ }
+}

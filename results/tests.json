@@ -1,0 +1,316 @@
+{
+ "when": "2026-12-23 22:59 UTC",
+ "engine": "378cc1541d6d",
+ "suites": [
+  {
+   "key": "book",
+   "name": "book",
+   "kind": "Python and C++",
+   "passed": 13,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 1.3216654909997487,
+   "what": "Order book, FIFO, partial fills, cancels, matching."
+  },
+  {
+   "key": "cross",
+   "name": "cross",
+   "kind": "Python and C++",
+   "passed": 14,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 16.913123859999814,
+   "what": "The cross-market comparison: descriptive statistics by hand, every rule of the answer, no market left out, and stored numbers that come out again."
+  },
+  {
+   "key": "equivalence",
+   "name": "equivalence",
+   "kind": "Python and C++",
+   "passed": 8,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 5.119471345999955,
+   "what": "The central claim: overlaying a virtual order on recorded history gives the same fill as if the order had really been in the book."
+  },
+  {
+   "key": "features_data",
+   "name": "features data",
+   "kind": "Python and C++",
+   "passed": 18,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 4.504470713000046,
+   "what": "Signals by hand, vendor adapters, data quality on real files."
+  },
+  {
+   "key": "integrity",
+   "name": "integrity",
+   "kind": "Python and C++",
+   "passed": 8,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 2.4888267420001284,
+   "what": "What the research may not do: hide a result, look twice at a test, mix demo and real, treat markets differently, or change the past."
+  },
+  {
+   "key": "latency_inventory",
+   "name": "latency inventory",
+   "kind": "Python and C++",
+   "passed": 19,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 0.7091239119999955,
+   "what": "Latency legs, message races, position limits, flattening."
+  },
+  {
+   "key": "live",
+   "name": "live",
+   "kind": "Python and C++",
+   "passed": 57,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 72.3723873429999,
+   "what": "Live chain on recorded messages: sequence checks, resynchronization, paper accounts, limits, recording, replay. Nothing here needs an exchange."
+  },
+  {
+   "key": "live_hub",
+   "name": "live hub",
+   "kind": "Python and C++",
+   "passed": 15,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 42.2600459360001,
+   "what": "Connections, many markets on one line, the stream to the browser, the server. Against an exchange that plays back a recording and can fail."
+  },
+  {
+   "key": "markets",
+   "name": "markets",
+   "kind": "Python and C++",
+   "passed": 23,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 7.068771156000366,
+   "what": "The market universe: registry, missing data, separate sessions, the ITCH parser, quality checks for every kind of fault, and five days through the whole study."
+  },
+  {
+   "key": "monitor",
+   "name": "monitor",
+   "kind": "Python and C++",
+   "passed": 24,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 21.74409988100024,
+   "what": "Alerts, health of the feed, the deployment record, the judgment of the models, the session manager, and the fast windows of a day."
+  },
+  {
+   "key": "performance",
+   "name": "performance",
+   "kind": "Python and C++",
+   "passed": 5,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 9.67480962100035,
+   "what": "Speed and memory, as properties of the code rather than of this machine: what must not grow with the day, and wide limits for the rest."
+  },
+  {
+   "key": "pnl",
+   "name": "pnl",
+   "kind": "Python and C++",
+   "passed": 21,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 0.9413571979998778,
+   "what": "P&L, fees and attribution: hand-computed cases plus identities on busy runs."
+  },
+  {
+   "key": "public",
+   "name": "public",
+   "kind": "Python and C++",
+   "passed": 50,
+   "failed": 0,
+   "skipped": 1,
+   "seconds": 5.081891809999888,
+   "what": "The public edition: nothing in it that belongs to an exchange, results that anybody can make again, and a server that takes no orders of any kind."
+  },
+  {
+   "key": "queue",
+   "name": "queue",
+   "kind": "Python and C++",
+   "passed": 15,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 0.5098488879998513,
+   "what": "Queue position and fill rules, one hand-computed case per rule."
+  },
+  {
+   "key": "reference",
+   "name": "reference",
+   "kind": "Python and C++",
+   "passed": 6,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 2.080080849999831,
+   "what": "The whole C++ simulator against the independent Python engine: same fills, to the share."
+  },
+  {
+   "key": "replay",
+   "name": "replay",
+   "kind": "Python and C++",
+   "passed": 5,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 0.5185568739998416,
+   "what": "Determinism, replay controls and the absence of look-ahead."
+  },
+  {
+   "key": "research",
+   "name": "research",
+   "kind": "Python and C++",
+   "passed": 22,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 2.532573163000052,
+   "what": "Statistics and research discipline."
+  },
+  {
+   "key": "safety",
+   "name": "safety",
+   "kind": "Python and C++",
+   "passed": 24,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 15.180463676000272,
+   "what": "REAL ORDER SUBMISSION = IMPOSSIBLE. The search through the source code, tests of the search itself, and a whole paper session on a connection that writes down every byte that leaves."
+  },
+  {
+   "key": "stream",
+   "name": "stream",
+   "kind": "Python and C++",
+   "passed": 35,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 2.39664552899967,
+   "what": "Live engine: events in arbitrary pieces give the same orders, fills and P&L as one replay; operator commands and account limits."
+  },
+  {
+   "key": "tape",
+   "name": "tape",
+   "kind": "Python and C++",
+   "passed": 31,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 14.437565716000336,
+   "what": "The compiled market tape must be indistinguishable from replaying the book, on any event stream."
+  },
+  {
+   "key": "terminal",
+   "name": "terminal",
+   "kind": "Python and C++",
+   "passed": 24,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 7.132431367000208,
+   "what": "What the terminal shows: packs, quote explanations, depth map, Hawkes counts, audit, verdict rules, and a server that cannot reach the test window."
+  },
+  {
+   "key": "market",
+   "name": "browser: engine",
+   "kind": "JavaScript",
+   "passed": 115,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 9.880129484999998,
+   "what": "Book, queue positions, live orders and P&L rebuilt in the browser equal the C++ engine at random moments of every session."
+  },
+  {
+   "key": "screens",
+   "name": "browser: screens",
+   "kind": "JavaScript",
+   "passed": 25,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 129.9423962410001,
+   "what": "Every screen on every market in a real browser: nothing missing, nothing cut off, no script error."
+  },
+  {
+   "key": "use",
+   "name": "browser: use",
+   "kind": "JavaScript",
+   "passed": 46,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 24.501149085999714,
+   "what": "Replay, linking, shortcuts, exports, PDF, server and demo mode."
+  },
+  {
+   "key": "markets",
+   "name": "browser: markets",
+   "kind": "JavaScript",
+   "passed": 35,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 12.376565429000038,
+   "what": "Market browser, sessions, missing data, comparison, cross-market screens, report, regime filter and drill-down."
+  },
+  {
+   "key": "sizes",
+   "name": "browser: sizes",
+   "kind": "JavaScript",
+   "passed": 4,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 12.249637037999946,
+   "what": "Phone, tablet, laptop and wide desktop."
+  },
+  {
+   "key": "live_ui",
+   "name": "browser: live",
+   "kind": "JavaScript",
+   "passed": 42,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 56.014180146999934,
+   "what": "Live and paper screens on a recorded exchange that loses its line, falls silent and comes back; recording, replay, comparison, files."
+  },
+  {
+   "key": "v5",
+   "name": "browser: laboratory",
+   "kind": "JavaScript",
+   "passed": 48,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 17.1215571380003,
+   "what": "Hierarchy, command center, market state, time line, order inspector, strategy state, model validation, provenance, against the data themselves."
+  },
+  {
+   "key": "v5_live",
+   "name": "browser: operations",
+   "kind": "JavaScript",
+   "passed": 34,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 34.25667671300016,
+   "what": "Observatory, alerts, accounts, limits, deployment, session manager on a failing exchange; and every request the page makes: none to an exchange, none with a key."
+  },
+  {
+   "key": "types",
+   "name": "browser: types",
+   "kind": "JavaScript",
+   "passed": 18,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 4.247008583000024,
+   "what": "The page's JavaScript passes the TypeScript compiler's type check."
+  },
+  {
+   "key": "asan",
+   "name": "sanitizers",
+   "kind": "C++",
+   "passed": 148,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 59.37031818399964,
+   "what": "The native benchmark and the book, queue, P&L, latency, tape, streaming and terminal tests on a build with address and undefined-behavior sanitizers."
+  }
+ ]
+}
