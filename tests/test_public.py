@@ -67,7 +67,9 @@ def test_no_market_data_and_no_secret_is_tracked():
     files = tracked()
     assert [f for f in files if f.startswith("data/")] == ["data/README.md"]
     assert not [f for f in files if re.search(r"\.(npy|npz|gz|zip|pcap|zst|pem|key|p12|log)$|(^|/)\.env($|\.(?!example))|LOBSTER_SampleFile|_(message|orderbook)_\d+", f)]
-    assert not [f for f in files if (ROOT / f).stat().st_size > 5_000_000], "no large file"
+    blobs = [x.split()[1] for x in subprocess.run(["git", "-C", str(ROOT), "ls-files", "-s"], capture_output=True, text=True).stdout.splitlines()]
+    sizes = subprocess.run(["git", "-C", str(ROOT), "cat-file", "--batch-check=%(objectsize)"], input="\n".join(blobs), capture_output=True, text=True).stdout.split()
+    assert len(sizes) == len(files) and max(map(int, sizes)) < 5_000_000, "no large file is committed, whatever the working copy holds"
     text = re.compile(r"/home/[a-z]+/|/root/|/Users/\w+/|C:\\\\Users|[\w.+-]+@(?:gmail|outlook|yahoo|hotmail|icloud|proton)\w*\.\w+|\bgh[pousr]_[A-Za-z0-9]{30,}|\bAKIA[0-9A-Z]{16}\b|\bsk-[A-Za-z0-9-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY")
     bad = [(f, m[0]) for f in files if f not in ("tests/test_public.py", "tests/test_safety.py") and not f.endswith((".webp", ".pdf", ".png")) for m in [text.search((ROOT / f).read_text(errors="replace"))] if m]
     assert not bad, bad
