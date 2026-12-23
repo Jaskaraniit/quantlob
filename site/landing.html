@@ -1,0 +1,119 @@
+<main id="content">
+<section class="hero">
+  <canvas id="book" aria-label="Twenty minutes of a synthetic order book: resting bids in blue, asks in orange, the mid price as a line and fills of our quotes as dots"></canvas>
+  <div class="lead">
+    <h1>QUANTLOB</h1>
+    <p class="sub">Quantitative Market Microstructure Laboratory</p>
+    <p>It replays an order book message by message, puts simulated orders into the recorded queues, and measures what each fill was worth. On running markets it does the same with paper orders.</p>
+    <p class="go"><a class="first" href="terminal/index.html">Open terminal</a><a href="#architecture">Explore architecture</a><a href="research.html">Read research</a><a href="{{github}}">View on GitHub</a></p>
+  </div>
+  <p class="cap"><b>DEMO DATA</b> <span id="read">Synthetic market, 20 minutes: resting bids in blue, asks in orange, the mid price, and where our quotes filled</span></p>
+</section>
+
+<section class="two">
+  <div>
+    <h2>What is QUANTLOB?</h2>
+    <p>A simulator, a set of studies and a terminal for one question: does a market-making strategy still earn money once queue position, delay, adverse selection, inventory and fees are counted, and does the answer from one market hold on the next?</p>
+    <p>Most backtests fill an order as soon as somebody trades at its price. Here an order waits behind the orders that were really there, and it is filled only by volume that would have reached it. That needs data on single orders, a book that keeps them in line, and tests for each step.</p>
+    <p>The engine is written in C++20, the research in Python, the terminal in plain JavaScript.</p>
+  </div>
+  <dl class="facts">
+    <div><dt>Studied</dt><dd>{{markets}} markets in {{studies}} studies, {{sessions}} recorded sessions, {{messages}} million messages</dd></div>
+    <div><dt>Robust edge found</dt><dd>in {{edges}} of {{studies}} studies</dd></div>
+    <div><dt>Full simulation</dt><dd>{{sim}} million messages per second, one thread, {{cpu}}</dd></div>
+    <div><dt>Checks</dt><dd>{{passed}} passed, {{failed}} failed, with all data installed, {{tested}}</dd></div>
+    <div><dt>Real orders</dt><dd>impossible: there is no code for them</dd></div>
+  </dl>
+</section>
+
+<section id="architecture">
+  <h2>Architecture</h2>
+  <p class="intro">One chain for history and for running markets. The engine that produced the studies is the engine behind the live desk.</p>
+  {{pipeline}}
+  <div class="wide"><table>
+    <thead><tr><th>Mode</th><th>Input</th><th>What it gives</th></tr></thead>
+    <tbody>
+      <tr><td><b>Replay</b></td><td>Recorded or synthetic market events</td><td>Orders, fills and P&amp;L, the same in every run</td></tr>
+      <tr><td><b>Live</b></td><td>Public feeds, now</td><td>A local order book, analytics, health of the feed</td></tr>
+      <tr><td><b>Paper</b></td><td>Public feeds, now</td><td>Simulated orders with queue, fills and P&amp;L</td></tr>
+      <tr><td><b>Research</b></td><td>Many replays</td><td>Calibration, one locked test, robustness, reports</td></tr>
+    </tbody></table></div>
+  <p><a href="docs/architecture.html">Components, files and tests</a></p>
+</section>
+
+<section class="two pic">
+  <div>
+    <h2>Market microstructure</h2>
+    <p>Every order in its queue, in order of arrival. On top of it: order flow imbalance, microprice, queue and trade imbalance, trade intensity with self-excitation, spread and depth, and regimes with the rule that decided them.</p>
+    <p>The rebuilt book is held against the vendor's book on every row where there is one, and against complete books requested from the exchange on live feeds.</p>
+    <p><a href="docs/order-book.html">How the book works</a></p>
+  </div>
+  <figure><a href="terminal/index.html#book"><img src="screenshots/order-book.webp" width="1600" height="900" loading="lazy" alt="Order book screen with queues of single orders and our own order among them"></a><figcaption>Order Book, synthetic market</figcaption></figure>
+</section>
+
+<section class="two pic">
+  <div>
+    <h2>Execution research</h2>
+    <p>Queue position, partial fills, late cancels and delay on every leg. Each fill is followed for 30 seconds and split into spread, adverse selection, inventory, slippage, impact and fees. The parts have to add up to the cash account, or the run fails.</p>
+    <p>One rule stands above the queue models: a trade that real orders in front of us did not get is never ours.</p>
+    <p><a href="docs/queue-model.html">Queue model</a> <a href="docs/execution.html">Execution</a> <a href="docs/latency-model.html">Latency</a></p>
+  </div>
+  <figure><a href="terminal/index.html#fills"><img src="screenshots/order-inspector.webp" width="1600" height="900" loading="lazy" alt="Order Inspector: one order from its decision to its P&amp;L"></a><figcaption>Order Inspector, synthetic market</figcaption></figure>
+</section>
+
+<section class="two pic">
+  <div>
+    <h2>Live and paper</h2>
+    <p>Bitstamp order by order and Binance.US by price level. Every message is checked for gaps; a lost one stops all strategies until the book is right again. Sessions can be recorded, and their replay has to be identical.</p>
+    <p>Paper strategies use the parameters that a study froze. Another value stops the start.</p>
+    <p class="note"><b>Live data: available locally.</b> This site is made of files. It holds no connection to an exchange and shows no imitation of one. <code>python -m quantlob serve</code> opens the live desk on your computer.</p>
+    <p><a href="docs/live.html">Live data</a> <a href="docs/paper.html">Paper trading</a></p>
+  </div>
+  <figure><a href="screenshots/live-desk.webp"><img src="screenshots/live-desk.webp" width="1600" height="900" loading="lazy" alt="Live Desk on Bitstamp BTC/USD"></a><figcaption>Live Desk, Bitstamp BTC/USD, picture of 23 December 2026</figcaption></figure>
+</section>
+
+<section>
+  <h2>Research methodology</h2>
+  <ol class="steps">
+    <li><b>Calibrate</b> fills, queues, signals and volatility on the training session.</li>
+    <li><b>Search</b> a few hundred configurations on the same session.</li>
+    <li><b>Choose</b> on the validation session.</li>
+    <li><b>Freeze</b> four strategies and an untuned baseline.</li>
+    <li><b>Open</b> the locked test session once. A second look is refused and every opening is written down.</li>
+    <li><b>Try to break it:</b> other delays, queue models, fees, sizes, days and markets.</li>
+  </ol>
+  <p>The behaviors to be tested and the rule for the answer were fixed before the data of December 2025 were opened.</p>
+</section>
+
+<section id="results">
+  <h2>The mechanics generalize, the trading results do not</h2>
+  <p class="intro">No robust edge was found on any of {{studies}} sessions. Of {{tests}} locked tests {{profitable}} shows a profit that can be told apart from zero, and that one is inventory drift; {{losses}} show a loss.</p>
+  <figure class="chart">{{locked_tests}}<figcaption>The strategy chosen before each test was opened. The interval of every one of them reaches zero or lies below it.</figcaption></figure>
+  <p class="intro">{{general}} of {{behaviors}} tested behaviors repeat on at least 80% of the sessions, while {{noise}} of the differences in net P&amp;L between markets are more than noise.</p>
+  <figure class="chart">{{behaviors_chart}}<figcaption>Share of sessions on which each behavior holds, with 95% intervals.</figcaption></figure>
+  <p><a href="research.html">Research report</a> <a href="docs/results.html">All tables</a> <a href="docs/limitations.html">Limitations</a></p>
+</section>
+
+<section>
+  <h2>Screens</h2>
+  <p class="intro">47 entries in nine groups, each for one question. Pictures with DEMO DATA show the synthetic market; the live and paper desks were connected to Bitstamp when the pictures were taken.</p>
+  <div class="shots">{{shots}}</div>
+</section>
+
+<section class="two">
+  <div>
+    <h2>Run it</h2>
+    <p>Python 3.11, a C++20 compiler, no account, no key, no market data. The last command makes the synthetic market in about half a minute and opens the terminal.</p>
+    <p><a href="docs/getting-started.html">Getting started, also for Windows</a></p>
+    <p><a href="{{github}}">Source code on GitHub</a>, MIT license</p>
+  </div>
+<pre><code>git clone {{github}}.git
+cd quantlob
+pip install -r requirements.txt
+make -j4
+export PYTHONPATH=python
+python -m quantlob demo</code></pre>
+</section>
+</main>
+<script src="hero-data.js"></script>
+<script src="hero.js"></script>
