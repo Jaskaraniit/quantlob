@@ -82,7 +82,7 @@ class Connection:
                 for text in self.greet():
                     await self.ws.send(text)
                 helpers = [asyncio.create_task(self._keepalive())]
-                while True:
+                while self.wanted:  # asked every time: before Python 3.12 `wait_for` can lose a cancellation when a message arrives at that moment
                     try:
                         text = await asyncio.wait_for(self.ws.recv(), self.silence_s)
                     except (asyncio.TimeoutError, TimeoutError):
@@ -94,6 +94,8 @@ class Connection:
                     self.bytes += len(text)
                     self.rate.add(t)
                     self.sink("data", t, text)
+                why = "closed by us"
+                return
             except asyncio.CancelledError:
                 why = "closed by us"
                 raise

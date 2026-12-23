@@ -46,10 +46,14 @@ The sample is one week, one day and one evening per coin, and the answer about g
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    MD[Market data] --> NO[Normalizer] --> LOB[Limit order book] --> MS[Microstructure] --> ST[Strategy] --> RI[Risk] --> PE[Paper execution] --> PL[P&L] --> RT[Research and terminal]
-    MD -. live session .-> RE[Recorder] -. replay .-> NO
+```
+ Market data ───► Normalizer ───► Limit order book ───► Microstructure ───► Strategy
+                      ▲                                                        │
+                      │ replay                                                 ▼
+                  Recording                                                   Risk
+                      ▲                                                        │
+                      │ live session                                           ▼
+             Research and terminal ◄─────────── P&L ◄─────────────── Paper execution
 ```
 
 | | Input | What it gives |
@@ -145,7 +149,7 @@ Every run stores configuration, data hash, engine hash, seed and digests of all 
 |---|---|
 | Complete run with all exchange data, 23 December 2026 | 952 passed, 0 failed, 1 skipped (`results/tests.json`) |
 | Stored experiments run again | 198 of 198 bit-identical |
-| A fresh clone, on every push | the badge above; what needs exchange data is skipped and counted |
+| A fresh clone, on every push, Python 3.11 and 3.13 | 416 passed, 22 skipped because they need exchange data; plus sanitizers, types, browser, container and a secret scan |
 
 What the suites check, and what stands behind each claim: [docs/verification.md](docs/verification.md)
 
@@ -156,6 +160,8 @@ The [public site](https://jaskaraniit.github.io/quantlob/) is static: landing pa
 ```bash
 docker compose up --build
 ```
+
+`render.yaml` describes the same container for [Render](https://render.com/deploy?repo=https://github.com/Jaskaraniit/quantlob); any host that runs a Dockerfile will do.
 
 ## Limitations
 

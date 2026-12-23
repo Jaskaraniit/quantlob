@@ -56,9 +56,38 @@ On the real feeds the median was 1.0 ms for BTCUSD and 5.7 ms for ETHUSD on Bits
 
 ## Deployed site
 
-<!-- deployed -->
-Not measured yet.
-<!-- /deployed -->
+Measured on 23 December 2026 against https://jaskaraniit.github.io/quantlob/ (GitHub Pages) with Chromium on a cloud computer with a fast connection, median of five loads. A home connection is slower; 2.6 MB is what the terminal has to fetch.
+
+| | First visit | Again, from the cache | Transferred at first |
+|---|---|---|---|
+| Landing page loaded | 0.32 s | 0.12 s | 0.9 MB |
+| Terminal: Command Center drawn with book and orders | 0.66 s | 0.31 s | 2.6 MB |
+| Documentation page loaded | 0.31 s | | 9 kB with fonts and styles cached |
+
+| | |
+|---|---|
+| Opening another study in the terminal (NVDA, statistics) | 0.22 s |
+| `health.json`, time to first byte | 0.05 to 0.13 s |
+| Browser while replaying at normal speed, Market View | 44% of one core |
+| WebSocket, live updates | none: the static site has no live data |
+
+### Backend
+
+The container is not on a public address. These numbers come from the same computer as the server, so they contain no way through the internet.
+
+| | |
+|---|---|
+| Container after the start, live data off | 72 MB of memory, 0.02% CPU |
+| Server start until it answers | 0.6 s |
+| Server start until both Bitstamp books are complete and checked | 3.2 s |
+| Memory, two live markets and six paper accounts | 155 MB |
+| CPU, the same, 560 events per second | 13% of one core |
+| Page opened until the live book is drawn | 0.43 s |
+| Exchange stamp to receipt, median (contains the difference of two clocks) | 65 ms |
+| Receipt to done, median / 99% | 0.8 / 24 ms |
+| `/health` | 1.2 ms |
+| One simulation of 20 synthetic minutes, answer included | 16 ms |
+| Clean stop after SIGTERM | 0.2 s |
 
 ## Method
 

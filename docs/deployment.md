@@ -27,7 +27,7 @@ QUANTLOB has two parts with very different needs, so they are deployed separatel
 python scripts/build_site.py --static --out build/site
 ```
 
-The folder can be put on any file host. `.github/workflows/pages.yml` builds and publishes it on GitHub Pages after every push to `main`. The build holds the synthetic market and published statistics, whatever is installed on the computer that builds it. The terminal then says LIVE DATA: AVAILABLE LOCALLY and shows no imitation of a live market.
+The folder can be put on any file host. `.github/workflows/pages.yml` builds it after every push to `main` and puts it on the branch `gh-pages`, from which GitHub Pages serves it. The build holds the synthetic market and published statistics, whatever is installed on the computer that builds it. The terminal then says LIVE DATA: AVAILABLE LOCALLY and shows no imitation of a live market.
 
 ## Backend
 
@@ -47,7 +47,7 @@ python scripts/build_site.py --out build/site
 python -m quantlob serve --public --host 0.0.0.0 --port 8080 --site build/site
 ```
 
-`render.yaml` describes the service for Render. Other hosts need the Dockerfile, the port in `PORT` and the health check `/health`.
+`render.yaml` describes the service for [Render](https://render.com/deploy?repo=https://github.com/Jaskaraniit/quantlob), free plan. This has been prepared, not tried: it needs an account. The container itself is built, started, asked and stopped on every push. Other hosts need the Dockerfile, the port in `PORT` and the health check `/health`.
 
 ### Settings
 

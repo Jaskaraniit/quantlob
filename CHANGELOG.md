@@ -13,6 +13,10 @@ First public release. The project went through five internal versions before; wh
 - Read-only server for visitors (`serve --public`), container, health check, website with documentation and research report.
 - Version, commit, build, data and engine in the footer of the terminal.
 
+**Fixed while preparing the release**
+- On Python 3.11 a live connection with a busy feed could ignore the request to close, because `asyncio.wait_for` can lose a cancellation there. Python 3.12 and newer were not affected.
+- The comparison of a rebuilt study between computers looked at forecasts whose last digits depend on the processor. It now compares what was ordered, filled and earned.
+
 **Known limitations**
 - No robust edge was found on any studied market. This is a result, not a defect.
 - Exchange data are not included. Most browser suites and the proof of the stored experiments need them.
