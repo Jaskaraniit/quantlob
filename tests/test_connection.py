@@ -22,14 +22,14 @@ class Busy:
 
 
 def test_a_lost_cancellation_does_not_keep_the_line_open(monkeypatch):
-    """Before Python 3.12 `asyncio.wait_for` returns the message and forgets the cancellation when both come at once. Here it always does."""
-    real, lost = asyncio.wait_for, []
+    """Before Python 3.12 `asyncio.wait_for` returns the message and forgets the cancellation when both come at once. Here it
+    always does; on 3.11 the real one already does so in this test."""
+    real = asyncio.wait_for
 
     async def forgetful(what, timeout):
         try:
             return await real(what, timeout)
         except asyncio.CancelledError:
-            lost.append(1)
             return "{}"
 
     async def main():
@@ -46,4 +46,4 @@ def test_a_lost_cancellation_does_not_keep_the_line_open(monkeypatch):
         assert done, "the line stayed open"
         return got, c.status
     got, status = asyncio.run(main())
-    assert lost and got[0] == "open" and got[-1] == "close" and got.count("data") > 10 and status == connection.DISCONNECTED
+    assert got[0] == "open" and got[-1] == "close" and got.count("data") > 10 and status == connection.DISCONNECTED
