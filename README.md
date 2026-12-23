@@ -147,9 +147,9 @@ Every run stores configuration, data hash, engine hash, seed and digests of all 
 
 | | |
 |---|---|
-| Complete run with all exchange data, 23 December 2026 | 952 passed, 0 failed, 1 skipped (`results/tests.json`) |
+| Complete run with all exchange data, 23 December 2026 | 954 passed, 0 failed, 0 skipped (`results/tests.json`) |
 | Stored experiments run again | 198 of 198 bit-identical |
-| A fresh clone, on every push, Python 3.11 and 3.13 | 416 passed, 22 skipped because they need exchange data; plus sanitizers, types, browser, container and a secret scan |
+| A fresh clone, on every push, Python 3.11 and 3.13 | 417 passed, 22 skipped because they need exchange data; plus sanitizers, types, browser, container and a secret scan |
 
 What the suites check, and what stands behind each claim: [docs/verification.md](docs/verification.md)
 
