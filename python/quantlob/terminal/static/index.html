@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QUANTLOB Terminal</title>
+<meta name="description" content="Market microstructure research terminal: order book replay, queue position, fills, markouts, model validation, and paper trading on live public data. No real orders.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <button id="b-nav" aria-label="Markets">Markets</button>
+  <a class="brand" href="#home" title="About QUANTLOB"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M1 3h9M1 6h6M1 9h4" stroke="#338ced" stroke-width="2"/><path d="M16 14H7M16 11h-6M16 8h-4" stroke="#e76624" stroke-width="2"/></svg>QUANTLOB</a>
+  <div id="inst"><b id="h-sym"></b><small id="h-venue"></small><div class="pick"><select id="session" aria-label="Session"></select><select id="exp" aria-label="Experiment"></select></div></div>
+  <span id="demo" hidden>&#9671; DEMO DATA<br>SYNTHETIC</span>
+  <dl class="ribbon">
+    <div class="wide"><dt id="clockname">Simulation clock</dt><dd id="h-clock"></dd></div><div><dt>Mid</dt><dd id="h-mid"></dd></div><div><dt>Spread</dt><dd id="h-spread"></dd></div><div><dt>Position</dt><dd id="h-inv"></dd></div><div><dt>Net P&amp;L</dt><dd id="h-pnl"></dd></div><div><dt>Strategy</dt><dd id="h-strat"></dd></div>
+  </dl>
+  <div class="acts"><div id="mode" class="seg" role="group" aria-label="Mode"><button data-m="RESEARCH">RESEARCH</button><button data-m="REPLAY">REPLAY</button><button data-m="LIVE">LIVE</button><button data-m="PAPER">PAPER</button></div><button id="b-demo">Demo</button><button id="b-report">Report</button><button id="b-export" aria-haspopup="true">Export</button><button id="b-inspect">Inspector</button><button id="b-keys" aria-label="Keyboard shortcuts">?</button></div>
+  <div id="menu" hidden></div>
+</header>
+<div id="exec" role="status" aria-label="State of data and execution"></div>
+<nav id="tabs" aria-label="Screens"><div id="groups"></div><div id="screens"></div><div id="variants" hidden></div></nav>
+<aside id="side" aria-label="Markets"><div class="find"><input id="find" placeholder="Filter markets" aria-label="Filter markets"><button id="b-side" title="Hide the market list ([)">&#8249;</button></div><div id="tree"></div></aside>
+<main id="main" tabindex="-1"></main>
+<aside id="inspect" hidden aria-label="Event inspector"><button class="close" aria-label="Close">Close</button><div class="in"></div></aside>
+<footer id="transport">
+  <div class="btns"><button id="play" class="go">Play</button><button data-step="-100" title="Shift + left">-100</button><button data-step="-10" title="Alt + left">-10</button><button data-step="-1" title="Left">-1</button><button data-step="1" title="Right">+1</button><button data-step="10" title="Alt + right">+10</button><button data-step="100" title="Shift + right">+100</button><button data-fill="-1" title=",">&#8592; Fill</button><button data-fill="1" title=".">Fill &#8594;</button><button id="clear" title="Forget what was drawn so far. Data and recording are not touched">Clear</button></div>
+  <label>Speed <select id="speed"><option value="0.01">0.01x</option><option value="0.1">0.1x</option><option value="1" selected>1x</option><option value="5">5x</option><option value="20">20x</option><option value="100">100x</option><option value="1000">1000x</option></select></label>
+  <label>Go to <input id="jump" size="13" placeholder="hh:mm:ss" aria-label="Go to time"></label>
+  <span class="evs">Event <b id="ev"></b></span>
+  <canvas id="mini" role="slider" aria-label="Position in the session" tabindex="-1"></canvas>
+</footer>
+<footer id="foot"><span class="link" role="button" tabindex="0" title="About this build" hidden>QUANTLOB <b id="f-version"></b></span><span>Engine <b id="f-engine"></b></span><span>Data <b id="f-data"></b></span><span>Window <b id="f-win"></b></span><span>Run <b id="f-run"></b></span><span>Fees, maker / taker <b id="f-fees"></b></span><span>Hashes <b id="f-hash"></b></span><span id="status" aria-live="polite">Starting</span><span class="end"><b id="f-rate"></b></span></footer>
+<div id="palette" hidden><div role="dialog" aria-label="Go to"><input id="p-in" placeholder="Market, screen, experiment or time, for example  NVDA QP  or  10:30" aria-label="Go to"><ol id="p-out"></ol><p>Enter opens. A market and a call sign can be typed together.</p></div></div>
+<div id="keys" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script src="core.js"></script>
+<script src="market.js"></script>
+<script src="charts.js"></script>
+<script src="market-panels.js"></script>
+<script src="trading-panels.js"></script>
+<script src="research-panels.js"></script>
+<script src="universe-panels.js"></script>
+<script src="cross-panels.js"></script>
+<script src="app.js"></script>
+<script src="views.js"></script>
+<script src="live.js"></script>
+<script src="state.js"></script>
+<script src="command-panels.js"></script>
+<script src="ops-panels.js"></script>
+<script src="nav.js"></script>
+<script src="shell.js"></script>
+<script src="pages.js"></script>
+<script src="report.js"></script>
+<script>QL.boot();</script>
+</body>
+</html>

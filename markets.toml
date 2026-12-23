@@ -1,0 +1,142 @@
+# The research universe. Add an instrument by adding a block; nothing in the code names a stock.
+# sources: where order-level data can come from, best first. Status (installed or not) is read from data/, never written here.
+
+[venue.NASDAQ]
+name = "Nasdaq Stock Market"
+timezone = "exchange time (New York)"
+[venue.BITSTAMP]
+name = "Bitstamp"
+timezone = "UTC"
+[venue.SANDBOX]
+name = "Synthetic markets"
+timezone = "synthetic clock"
+
+[source.itch]
+name = "Nasdaq TotalView-ITCH 5.0 sample day"
+license = "Offered by Nasdaq for download; no license to redistribute found. Kept on this computer."
+redistribute = false
+get = "python -m quantlob.data.itch {day} {symbol}"
+[source.lobster]
+name = "LOBSTER sample, 21 June 2012, ten levels"
+license = "LOBSTER sample terms. Not redistributed."
+redistribute = false
+get = "./scripts/download_lobster.sh"
+[source.bitstamp]
+name = "Bitstamp public order feed, self-recorded"
+license = "Recorded by this project from a public feed."
+redistribute = true
+get = "python python/quantlob/data/record_bitstamp.py --pairs {pair} --seconds 14400"
+[source.demo]
+name = "Synthetic order flow"
+license = "Generated here. Free of any data license."
+redistribute = true
+get = "python -m quantlob demo"
+
+[[market]]
+symbol = "MSFT"
+name = "Microsoft"
+venue = "NASDAQ"
+group = "Mega and large cap"
+sources = ["itch", "lobster"]
+[[market]]
+symbol = "AAPL"
+name = "Apple"
+venue = "NASDAQ"
+group = "Mega and large cap"
+sources = ["itch", "lobster"]
+[[market]]
+symbol = "AMZN"
+name = "Amazon"
+venue = "NASDAQ"
+group = "Mega and large cap"
+sources = ["itch", "lobster"]
+[[market]]
+symbol = "GOOG"
+name = "Alphabet C"
+venue = "NASDAQ"
+group = "Mega and large cap"
+sources = ["itch", "lobster"]
+[[market]]
+symbol = "META"
+name = "Meta Platforms"
+venue = "NASDAQ"
+group = "Mega and large cap"
+sources = ["itch"]
+[[market]]
+symbol = "NVDA"
+name = "NVIDIA"
+venue = "NASDAQ"
+group = "Mega and large cap"
+sources = ["itch"]
+[[market]]
+symbol = "TSLA"
+name = "Tesla"
+venue = "NASDAQ"
+group = "Mega and large cap"
+sources = ["itch"]
+[[market]]
+symbol = "AVGO"
+name = "Broadcom"
+venue = "NASDAQ"
+group = "Mega and large cap"
+sources = ["itch"]
+[[market]]
+symbol = "INTC"
+name = "Intel"
+venue = "NASDAQ"
+group = "Semiconductors and hardware"
+sources = ["itch", "lobster"]
+[[market]]
+symbol = "AMD"
+name = "Advanced Micro Devices"
+venue = "NASDAQ"
+group = "Semiconductors and hardware"
+sources = ["itch"]
+[[market]]
+symbol = "QCOM"
+name = "Qualcomm"
+venue = "NASDAQ"
+group = "Semiconductors and hardware"
+sources = ["itch"]
+[[market]]
+symbol = "MU"
+name = "Micron"
+venue = "NASDAQ"
+group = "Semiconductors and hardware"
+sources = ["itch"]
+[[market]]
+symbol = "AMAT"
+name = "Applied Materials"
+venue = "NASDAQ"
+group = "Semiconductors and hardware"
+sources = ["itch"]
+[[market]]
+symbol = "CSCO"
+name = "Cisco"
+venue = "NASDAQ"
+group = "Semiconductors and hardware"
+sources = ["itch"]
+[[market]]
+symbol = "NFLX"
+name = "Netflix"
+venue = "NASDAQ"
+group = "Other liquid technology"
+sources = ["itch"]
+[[market]]
+symbol = "BTCUSD"
+name = "Bitcoin / US dollar"
+venue = "BITSTAMP"
+group = "Crypto"
+sources = ["bitstamp"]
+[[market]]
+symbol = "ETHUSD"
+name = "Ether / US dollar"
+venue = "BITSTAMP"
+group = "Crypto"
+sources = ["bitstamp"]
+[[market]]
+symbol = "DEMO"
+name = "Synthetic demo market"
+venue = "SANDBOX"
+group = "Demo"
+sources = ["demo"]
