@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use QUANTLOB, please cite it as below."
+title: "QUANTLOB: Quantitative Limit Order Book and Market-Making Research Engine"
+type: software
+authors:
+  - family-names: Singh
+    given-names: Jaskaran
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+repository-code: "https://github.com/Jaskaraniit/quantlob"
+url: "https://jaskaraniit.github.io/quantlob/"
+keywords:
+  - limit order book
+  - market microstructure
+  - market making
+  - queue position
+  - simulation
