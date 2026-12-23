@@ -137,7 +137,7 @@ Full system: the live chain, with books, features, paper accounts and recording,
 
 ## Reproducibility
 
-Every run stores configuration, data hash, engine hash, seed and digests of all orders and fills. The synthetic study gives the same digests on every computer with the same build, which the automatic tests check on each push. With the exchange data installed, `python -m quantlob prove` runs 198 stored experiments again and compares them bit by bit. [REPRODUCIBILITY.md](REPRODUCIBILITY.md)
+Every run stores configuration, data hash, engine hash, seed and digests of all orders and fills. The synthetic study gives the same orders, fills and P&L on every computer tried, which the automatic tests check on each push; fitted parameters can differ in the 14th digit between processors. With the exchange data installed, `python -m quantlob prove` runs 198 stored experiments again and compares them bit by bit. [REPRODUCIBILITY.md](REPRODUCIBILITY.md)
 
 ## Tests
 

@@ -1,0 +1,7 @@
+# Names of recorded sessions, such as itch_MSFT_2025-12-08, stand in fields called "key" and look random enough to be taken for one.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "names of sessions and studies"
+regexes = ['''(itch|lobster|bitstamp|demo)_[A-Za-z]{2,6}(_\d{4}-\d{2}-\d{2})?''']

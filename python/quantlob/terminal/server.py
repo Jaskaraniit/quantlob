@@ -461,7 +461,8 @@ def serve(port: int = 8765, demo: bool = False) -> None:
     if not (SITE / "data/index.js").exists():
         print("Building the terminal")
         print(build())
-    print(f"QUANTLOB terminal: http://127.0.0.1:{port}{"/?demo" if demo else ""}  (Ctrl+C to stop)", flush=True)
+    at = "/?demo" if demo else ""
+    print(f"QUANTLOB terminal: http://127.0.0.1:{port}{at}  (Ctrl+C to stop)", flush=True)
     ThreadingHTTPServer.daemon_threads = True
 
     def leave(*_) -> None:

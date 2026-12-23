@@ -192,7 +192,8 @@ def docs(out: Path, f: dict) -> None:
         where = f"{f['github']}/blob/main/{source(name).relative_to(ROOT)}"
         (out / f"docs/{name.lower()}.html").write_text(shell(f"{title}, QUANTLOB", f'<div class="doc">{menu(name)}<main id="content" class="text">{body}<p class="src"><a href="{where}">This page on GitHub</a></p></main></div>', "../", f, "docs"))
     first = {n: re.search(r"^(?!#|\||```|>|-|\*\*|<)(\S.{30,}?[.:])(?:\s|$)", source(n).read_text(), re.M) for n, *_ in PAGES}
-    index = "<h1>Documentation</h1><p>Written from the source code and the stored results. Every page is also in the repository.</p>" + "".join(f"<h2>{g}</h2><dl class='list'>" + "".join(f'<div><dt><a href="{n.lower()}.html">{t}</a></dt><dd>{markdown.markdown(re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", first[n][1])) if first[n] else ""}</dd></div>' for n, t, x in PAGES if x == g) + "</dl>" for g in groups)
+    about_page = {n: markdown.markdown(re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", m[1])) if m else "" for n, m in first.items()}
+    index = "<h1>Documentation</h1><p>Written from the source code and the stored results. Every page is also in the repository.</p>" + "".join(f"<h2>{g}</h2><dl class='list'>" + "".join(f'<div><dt><a href="{n.lower()}.html">{t}</a></dt><dd>{about_page[n]}</dd></div>' for n, t, x in PAGES if x == g) + "</dl>" for g in groups)
     (out / "docs/index.html").write_text(shell("Documentation, QUANTLOB", f'<div class="doc">{menu("")}<main id="content" class="text">{index}</main></div>', "../", f, "docs"))
     title, body = page("research", f)
     body = re.sub(r'href="(?!https?:|#)([^"]+)"', r'href="docs/\1"', body).replace('src="../', 'src="')

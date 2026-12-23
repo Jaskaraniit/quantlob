@@ -4,7 +4,7 @@ Three levels, from what anybody can do in a minute to what needs the exchange da
 
 | Level | Needs | Command | Expected |
 |---|---|---|---|
-| 1. The synthetic study, bit for bit | A clone | `python -m quantlob demo --rebuild --no-serve`, then `python -m pytest -q tests/test_public.py` | Digests of all orders and fills equal those in the test |
+| 1. The synthetic study: every order, fill and P&L value | A clone | `python -m quantlob demo --rebuild --no-serve`, then `python -m pytest -q tests/test_public.py` | Orders, fills, positions and net P&L equal the digests in the test |
 | 2. The statistics that are published | A clone | `python -m quantlob serve` | All 22 studies as statistics; their documents have the hashes below |
 | 3. The studies on exchange data | The data ([data.md](docs/data.md)) | `python -m quantlob prove` | 198 stored experiments identical, 0 different |
 
@@ -17,7 +17,19 @@ Three levels, from what anybody can do in a minute to what needs the exchange da
 | Python | 3.13; 3.11 and 3.12 are tested automatically |
 | Packages | `requirements.txt`; the versions used are below |
 
-`-ffp-contract=off` keeps results independent of the processor the code was built for. Results are bit-identical between optimized and sanitized builds on x86-64. On another architecture the last digits can differ.
+`-ffp-contract=off` keeps the compiled code independent of the processor it was built for. Results are bit-identical between optimized and sanitized builds.
+
+**What can differ between computers.** The engine calls `exp` and `log` of the C library, and the calibration uses NumPy and its linear algebra library. Both choose their code by processor. The synthetic study was made on three numerical set-ups (AVX-512, AVX2, neither AVX2 nor FMA) and compared field by field:
+
+| Fields | Largest relative difference |
+|---|---|
+| Times, prices, sizes, status and fills of all orders, fees, positions, net P&L | none |
+| Fitted parameters | 4 · 10⁻¹⁴ |
+| Forecast of a fill, reservation price, half spread | 1 · 10⁻¹⁵ |
+| Signal α | 2 · 10⁻¹⁰, where it is close to zero |
+
+A digest over *all* fields is therefore only comparable on one kind of processor. That is what `reproduce` and `prove` use, on the computer where the experiments were made. The automatic tests compare what was ordered, filled and earned.
+
 
 numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, matplotlib 3.11.2, pybind11 3.1.0, websockets 17.4, pytest 9.1.1.
 

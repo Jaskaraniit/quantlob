@@ -33,7 +33,7 @@ QUANTLOB is a platform for research and simulation. Read a result with this list
 - The largest day (NVDA, 16 million messages) needs up to 4.6 GB of memory for a moment.
 - Heavy replay work in the same server process delays live processing. Alerts report it.
 - Built and tested on Linux with GCC. macOS should work, Windows needs WSL 2 or Docker.
-- Bit-identical results are guaranteed for the same compiler flags on x86-64. Another architecture can differ in the last digits.
+- Results are bit-identical on one kind of processor. Between processors, forecasts and fitted parameters can differ in the last digits; orders, fills and P&L of the synthetic study did not ([Reproducibility](../REPRODUCIBILITY.md)).
 
 ## What it is not
 

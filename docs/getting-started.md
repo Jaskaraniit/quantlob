@@ -42,7 +42,7 @@ or the container, which needs Docker Desktop:
 docker compose up --build
 ```
 
-A native build with MSVC is not supported: the Makefile expects GCC or Clang, and results are only guaranteed to be bit-identical with the compiler flags it sets.
+A native build with MSVC is not supported: the Makefile expects GCC or Clang, and results are only comparable with the compiler flags it sets.
 
 ## What to try first
 

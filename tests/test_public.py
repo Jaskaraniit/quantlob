@@ -2,10 +2,12 @@
 import http.client
 import json
 import re
+import shutil
 import subprocess
 import threading
 from http.server import ThreadingHTTPServer
 
+import numpy as np
 import pytest
 from conftest import ROOT
 
@@ -17,15 +19,27 @@ from quantlob.research.study import FAMILIES
 from quantlob.terminal import public
 
 DOCS = published.names()
-DEMO = {  # digests of orders, fills and equity of the synthetic study, as on the computer where it was first made
-    "DEMO-2026-0003": ("40c7f2699fe6a9c9", "47b2b6d1e49246f9", "8f54f925ea81a6c1"), "DEMO-2026-0004": ("692b647dff4abbc4", "5693367be5416674", "12215b8bfa8d095f"),
-    "DEMO-2026-0005": ("400d5e76e0ff2c32", "489973618613c094", "f16956530927dcbc"), "DEMO-2026-0006": ("b2943cb23fc4d553", "af1f21d430cb29dd", "5a5b9705ec35abf5"),
+DEMO = {  # digests of what was ordered, filled and earned in the synthetic study, as on the computer where it was first made
+    "DEMO-2026-0003": ("5f3255e077dd13a8", "1f3b4abcdfee00d6", "d2ab2f612c42e876"),
+    "DEMO-2026-0004": ("19688a3ca4cf5779", "f8a0b16bb368fdab", "d0b501f9d76479f2"),
+    "DEMO-2026-0005": ("523ef919d06c71b2", "102e7288047a3986", "824d51b9c308a728"),
+    "DEMO-2026-0006": ("beda4742998bf17e", "df730072372f1d0e", "ae05ba17794fddc2"),
 }
+PARAMETERS = {"k": 0.5225391872248145, "A": 0.28269104993416455}
+
+
+def settled(r) -> tuple[str, str, str]:
+    """Digests of what was ordered, filled and earned: every whole number of the orders and fills, with prices, fees, cash and mid,
+    which together are the P&L at every moment. Left out are the forecasts and the parts of a quote. They follow from fitted parameters, whose 15th digit depends on the linear algebra library
+    and the processor; REPRODUCIBILITY.md has the measured differences."""
+    def whole(x, *more):
+        return digest(np.stack([x[k].astype(np.float64) for k in x.dtype.names if (x.dtype[k].kind in "iu" and not k.startswith("pad")) or k in more], 1))
+    return whole(r.orders), whole(r.fills, "price", "fee"), whole(r.equity, "mid", "cash", "fees")
 
 
 def tracked() -> list[str]:
-    r = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True)
-    if r.returncode or not r.stdout:
+    r = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True) if shutil.which("git") else None
+    if r is None or r.returncode or not r.stdout:
         pytest.skip("not a git checkout")
     return r.stdout.splitlines()
 
@@ -80,7 +94,9 @@ def test_the_synthetic_study_is_the_same_everywhere():
     v = View("demo_SYNTH")
     for i, want in DEMO.items():
         _, r, _ = v.result(i)
-        assert (digest(r.orders), digest(r.fills), digest(r.equity)) == want, i
+        assert settled(r) == want, i
+        s = v.config(i)["strategy"]
+        assert all(s[k] == pytest.approx(x, rel=1e-12) for k, x in PARAMETERS.items()), "the fit agrees far beyond any meaning"
 
 
 @pytest.mark.parametrize("venue", ["bitstamp", "binance"])
