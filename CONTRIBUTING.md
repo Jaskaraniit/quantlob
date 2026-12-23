@@ -65,6 +65,10 @@ A panel is an entry in `QL.panels` with a title, the state it depends on and a `
 
 A claim about speed needs two versions measured alternately on the same computer, bit-identical results, and the numbers in the pull request. See [BENCHMARKS.md](BENCHMARKS.md).
 
+## Releases
+
+`main` has to be green, and `python -m quantlob check` and `prove` have to pass on an installation with the data. Then set the version in `python/quantlob/__init__.py` and `CITATION.cff`, write the changelog, and push a tag `vX.Y.Z`. The release workflow repeats tests and builds and writes the notes.
+
 ## Pull requests
 
 Small, with one purpose. Say what changed, how you checked it, and what you could not check.

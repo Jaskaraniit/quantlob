@@ -1,4 +1,5 @@
-# A tag vX.Y.Z becomes a release only when tests and builds pass and version, citation and changelog agree with it.
+# A tag vX.Y.Z becomes a release only when tests and builds pass and version, citation and changelog agree with it. The tag is made with
+# `git tag -a vX.Y.Z && git push origin vX.Y.Z`, or on the website with Releases > Draft a new release; the notes are written here.
 name: release
 on:
   push:
@@ -28,6 +29,12 @@ jobs:
           awk -v h="## $v" '$0 == h {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
           { echo; echo "## Benchmarks"; echo; awk '/^\| Measure \| MSFT/ {on=1} on && !/^\|/ {exit} on' BENCHMARKS.md; echo; echo "One thread on a shared cloud computer. Conditions and full-system numbers: [BENCHMARKS.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/BENCHMARKS.md)."; echo; echo "## Data"; echo; echo "No market data of an exchange are included. The synthetic market needs none. For studies on real data see [data/README.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/data/README.md)."; } >> notes.md
           cat notes.md
-      - run: gh release create "$GITHUB_REF_NAME" --title "QUANTLOB $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+      - name: Create the release, or complete the one that was started on the website
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "QUANTLOB $GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "QUANTLOB $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
