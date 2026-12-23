@@ -1,0 +1,871 @@
+{
+ "engine": "c897c199f6d1",
+ "synthetic": {
+  "fixed/q0/0ms": {
+   "fills": "8cf50c033f99cc02",
+   "orders": "7d1b6018cbf5b383",
+   "equity": "f0bd6da2e74d8fb3",
+   "mids_after": "e1169c51b60594a9",
+   "net": 269.6280514095254,
+   "n_fills": 1859,
+   "n_orders": 3003
+  },
+  "fixed/q0/1ms": {
+   "fills": "3dbc31e00e2a87f1",
+   "orders": "11bf5984477bd37f",
+   "equity": "79ec2af99b3ce6c4",
+   "mids_after": "941ca6ed4e3f9ddb",
+   "net": 282.4241258718639,
+   "n_fills": 1858,
+   "n_orders": 3005
+  },
+  "fixed/q0/20ms_jitter": {
+   "fills": "a6719df5651c38c8",
+   "orders": "3c7b66c5234caf22",
+   "equity": "09c94e22ccb3af58",
+   "mids_after": "8a503077a9cb973b",
+   "net": 242.63120608821956,
+   "n_fills": 1759,
+   "n_orders": 2897
+  },
+  "fixed/q1/0ms": {
+   "fills": "51e1241b8d2a9987",
+   "orders": "e225b03fb5c85b54",
+   "equity": "83c4f19d938b3159",
+   "mids_after": "e48e56ba12bffde2",
+   "net": 290.067816757194,
+   "n_fills": 1836,
+   "n_orders": 2964
+  },
+  "fixed/q1/1ms": {
+   "fills": "867500f1f7c3aa20",
+   "orders": "819d5fc712c7985e",
+   "equity": "1f0bd76386c1e00e",
+   "mids_after": "e86d73868e05d0c6",
+   "net": 266.39736976267545,
+   "n_fills": 1846,
+   "n_orders": 2989
+  },
+  "fixed/q1/20ms_jitter": {
+   "fills": "b24f7ce95fafd83b",
+   "orders": "eff7e065a021cf13",
+   "equity": "35baf325eeeaea84",
+   "mids_after": "97eb7343f15943d4",
+   "net": 168.69672307170518,
+   "n_fills": 1754,
+   "n_orders": 2885
+  },
+  "fixed/q2/0ms": {
+   "fills": "1f14fc39cd9b3783",
+   "orders": "06a2021e17d49287",
+   "equity": "ddb61cf61290da39",
+   "mids_after": "673e01a6b07df342",
+   "net": 117.77081709334112,
+   "n_fills": 2154,
+   "n_orders": 2826
+  },
+  "fixed/q2/1ms": {
+   "fills": "58d96c143320519c",
+   "orders": "8ddb7cca3e652134",
+   "equity": "d5844be186e51cc6",
+   "mids_after": "04bfa0231cb5a7d8",
+   "net": 108.05413668634435,
+   "n_fills": 2149,
+   "n_orders": 2829
+  },
+  "fixed/q2/20ms_jitter": {
+   "fills": "fcc81327b4557375",
+   "orders": "5ba3ad59b842dabb",
+   "equity": "7208ce875c4cd691",
+   "mids_after": "472212e7f225f262",
+   "net": 155.6393000867002,
+   "n_fills": 2066,
+   "n_orders": 2725
+  },
+  "fixed/q3/0ms": {
+   "fills": "99b1ff7078177e65",
+   "orders": "062c060489cb0ed7",
+   "equity": "aa25b7392b2adfb7",
+   "mids_after": "7beb9009fea3c530",
+   "net": 60.26389753431077,
+   "n_fills": 1615,
+   "n_orders": 2759
+  },
+  "fixed/q3/1ms": {
+   "fills": "e63b97e13a0f1c08",
+   "orders": "42773bc213b82648",
+   "equity": "074966850b4e30e8",
+   "mids_after": "83447bf541881908",
+   "net": 83.42297754385957,
+   "n_fills": 1628,
+   "n_orders": 2767
+  },
+  "fixed/q3/20ms_jitter": {
+   "fills": "1da2cd9170735b0d",
+   "orders": "6a6cd1677379e21f",
+   "equity": "81920f3a08538298",
+   "mids_after": "755b208ac2cddff6",
+   "net": -15.930165819957097,
+   "n_fills": 1535,
+   "n_orders": 2664
+  },
+  "fixed/q4/0ms": {
+   "fills": "abeed88857aa4d67",
+   "orders": "adb65af3c3b1a1d6",
+   "equity": "a14bf608c3366835",
+   "mids_after": "9728fe24dcf8d316",
+   "net": 571.5096142321423,
+   "n_fills": 4938,
+   "n_orders": 6113
+  },
+  "fixed/q4/1ms": {
+   "fills": "17ed58ff77e7f921",
+   "orders": "3c329b77a368550f",
+   "equity": "324836fd3dcc06a8",
+   "mids_after": "df677c8ab7c8f857",
+   "net": 678.5342913837155,
+   "n_fills": 4926,
+   "n_orders": 6085
+  },
+  "fixed/q4/20ms_jitter": {
+   "fills": "694fadc3be394267",
+   "orders": "d87b13d06a258d8a",
+   "equity": "d1c9d287786c6bc1",
+   "mids_after": "3605a18f01febbf6",
+   "net": 934.9767609874752,
+   "n_fills": 4347,
+   "n_orders": 5473
+  },
+  "as/q0/0ms": {
+   "fills": "6bb9b3125fe1bac3",
+   "orders": "4a99f57cb49ad9d5",
+   "equity": "cf8e2a990e0fdb13",
+   "mids_after": "15563af3ef13058e",
+   "net": 103.5909951354229,
+   "n_fills": 176,
+   "n_orders": 1796
+  },
+  "as/q0/1ms": {
+   "fills": "06018049b53c9162",
+   "orders": "bb0060b844f7b3d9",
+   "equity": "ca678b3cebe700c0",
+   "mids_after": "15563af3ef13058e",
+   "net": 103.5909951354229,
+   "n_fills": 176,
+   "n_orders": 1796
+  },
+  "as/q0/20ms_jitter": {
+   "fills": "12a9b6ce7c0c0e6c",
+   "orders": "a32f2a438a15f8e2",
+   "equity": "d1625027da6171ca",
+   "mids_after": "35f2e2789bd30aa3",
+   "net": 103.03054104340752,
+   "n_fills": 192,
+   "n_orders": 1874
+  },
+  "as/q1/0ms": {
+   "fills": "05f917c5ee140e4c",
+   "orders": "cc7f835afb197f6d",
+   "equity": "d9aef2d30c1fb0dc",
+   "mids_after": "54969a2d53a41890",
+   "net": 84.27125098987172,
+   "n_fills": 148,
+   "n_orders": 1765
+  },
+  "as/q1/1ms": {
+   "fills": "c15b0b5958a31100",
+   "orders": "0c528d20dedd3e91",
+   "equity": "b2e2e30fb015efa1",
+   "mids_after": "40471b890e0a1ca2",
+   "net": 81.62229827643914,
+   "n_fills": 144,
+   "n_orders": 1761
+  },
+  "as/q1/20ms_jitter": {
+   "fills": "407f1fc9a1e9c1e3",
+   "orders": "d0177979d28c281c",
+   "equity": "3889e6b7fe31b12b",
+   "mids_after": "662e5ab6edde6c38",
+   "net": 85.9001556417021,
+   "n_fills": 163,
+   "n_orders": 1839
+  },
+  "as/q2/0ms": {
+   "fills": "8cd5f45e6f098447",
+   "orders": "a80582169f457884",
+   "equity": "7c6f2451b8543f3c",
+   "mids_after": "5db3108502f121d1",
+   "net": 61.925626104852334,
+   "n_fills": 113,
+   "n_orders": 1681
+  },
+  "as/q2/1ms": {
+   "fills": "fad958426f06c145",
+   "orders": "c29415e6ee5959c7",
+   "equity": "4e52f9f207566aa6",
+   "mids_after": "9f2281b318cf2e7c",
+   "net": 63.24245151421467,
+   "n_fills": 115,
+   "n_orders": 1680
+  },
+  "as/q2/20ms_jitter": {
+   "fills": "422c86d4268311c3",
+   "orders": "45915ebb5db2443c",
+   "equity": "fb1aeef7330dfe55",
+   "mids_after": "a90107360e167f95",
+   "net": 62.12989148795066,
+   "n_fills": 130,
+   "n_orders": 1720
+  },
+  "as/q3/0ms": {
+   "fills": "8abb4246906339ed",
+   "orders": "72831e93aa477579",
+   "equity": "8773470e4e2f6714",
+   "mids_after": "e109d323aa1877ea",
+   "net": 54.758083772508414,
+   "n_fills": 106,
+   "n_orders": 1705
+  },
+  "as/q3/1ms": {
+   "fills": "3316eaaa4548bba1",
+   "orders": "62982fd17aba42e9",
+   "equity": "44b88347bec1a2e9",
+   "mids_after": "e109d323aa1877ea",
+   "net": 54.758083772508414,
+   "n_fills": 106,
+   "n_orders": 1705
+  },
+  "as/q3/20ms_jitter": {
+   "fills": "1d333cd2bc7194f3",
+   "orders": "54c83b8e78700388",
+   "equity": "89b4e8583d887cc6",
+   "mids_after": "847b23b9f65e42b3",
+   "net": 48.26125358465846,
+   "n_fills": 107,
+   "n_orders": 1737
+  },
+  "as/q4/0ms": {
+   "fills": "6c455e8165e26058",
+   "orders": "7ffdcbd93cb59032",
+   "equity": "799ad8d02233f144",
+   "mids_after": "9c173d671c54237a",
+   "net": 368.69281791661183,
+   "n_fills": 497,
+   "n_orders": 2184
+  },
+  "as/q4/1ms": {
+   "fills": "0a0f8b1c19596fd0",
+   "orders": "5ee3c128fec1aad8",
+   "equity": "f16dd2b0ba45c711",
+   "mids_after": "f4fd008362700b2d",
+   "net": 367.7027032167279,
+   "n_fills": 497,
+   "n_orders": 2186
+  },
+  "as/q4/20ms_jitter": {
+   "fills": "4af057417bb38cc7",
+   "orders": "24b6420d8c2515ba",
+   "equity": "bd8733d760dbd470",
+   "mids_after": "ac1d45cdf403ceb0",
+   "net": 366.5932232184883,
+   "n_fills": 488,
+   "n_orders": 2322
+  },
+  "glft/q0/0ms": {
+   "fills": "9b1eee8215e112f3",
+   "orders": "f6ed6b83648c68a9",
+   "equity": "e2a5f34b0dbb7dcb",
+   "mids_after": "1fdcc519d920714d",
+   "net": 135.0405940431998,
+   "n_fills": 192,
+   "n_orders": 1745
+  },
+  "glft/q0/1ms": {
+   "fills": "9bbb7c18e6917fdc",
+   "orders": "84e30aa98d746774",
+   "equity": "5fb33e12dbff84dc",
+   "mids_after": "d1334b32fcf55613",
+   "net": 136.3466350417777,
+   "n_fills": 194,
+   "n_orders": 1741
+  },
+  "glft/q0/20ms_jitter": {
+   "fills": "5a753793bf81470f",
+   "orders": "a47cacdd60cffb98",
+   "equity": "345de56751f17f7f",
+   "mids_after": "41a2ce182b322b8b",
+   "net": 135.16427304949107,
+   "n_fills": 200,
+   "n_orders": 1735
+  },
+  "glft/q1/0ms": {
+   "fills": "24c4d8590f7a3987",
+   "orders": "48e825a720df5b88",
+   "equity": "37884da7a526d8b2",
+   "mids_after": "86395c812923e971",
+   "net": 127.06109252055586,
+   "n_fills": 186,
+   "n_orders": 1717
+  },
+  "glft/q1/1ms": {
+   "fills": "ed1808369ff59138",
+   "orders": "2207553340fa81da",
+   "equity": "d52a162465094956",
+   "mids_after": "547efb250e85b96c",
+   "net": 131.05853907155802,
+   "n_fills": 186,
+   "n_orders": 1708
+  },
+  "glft/q1/20ms_jitter": {
+   "fills": "c23a51d49415b9af",
+   "orders": "a712ce89d98f81b5",
+   "equity": "65bcda2c74e5bbaf",
+   "mids_after": "edb15fa4caf8a30b",
+   "net": 139.6322468149878,
+   "n_fills": 190,
+   "n_orders": 1722
+  },
+  "glft/q2/0ms": {
+   "fills": "1a39a1115f469dd4",
+   "orders": "65d5730e64610b2a",
+   "equity": "175282988f2cbb39",
+   "mids_after": "523249097e4793be",
+   "net": 100.74762492246425,
+   "n_fills": 180,
+   "n_orders": 1705
+  },
+  "glft/q2/1ms": {
+   "fills": "ac7b88de57919268",
+   "orders": "ce1f585d8abc0759",
+   "equity": "a7e5ac1bf9e5c64d",
+   "mids_after": "6ca4cf41d8d54c8d",
+   "net": 102.05366592104215,
+   "n_fills": 182,
+   "n_orders": 1698
+  },
+  "glft/q2/20ms_jitter": {
+   "fills": "d3fa78046dd63531",
+   "orders": "20935aad95b6fd28",
+   "equity": "e41d4478216f8fc0",
+   "mids_after": "9ec071900e3d2279",
+   "net": 101.50573492773118,
+   "n_fills": 193,
+   "n_orders": 1706
+  },
+  "glft/q3/0ms": {
+   "fills": "384ab3192685daca",
+   "orders": "6a90fb840c870c06",
+   "equity": "2a9d9b506738845d",
+   "mids_after": "097db0b473faa509",
+   "net": 89.32224612776069,
+   "n_fills": 136,
+   "n_orders": 1666
+  },
+  "glft/q3/1ms": {
+   "fills": "b365c80abf272f17",
+   "orders": "8d529dda48483e0b",
+   "equity": "d9c0973337c63e0d",
+   "mids_after": "f3999465058ef796",
+   "net": 90.63907153712299,
+   "n_fills": 138,
+   "n_orders": 1665
+  },
+  "glft/q3/20ms_jitter": {
+   "fills": "77e733d9c7323ca5",
+   "orders": "ca647fa7b1c13206",
+   "equity": "e1ddb3d6d25c8034",
+   "mids_after": "d4e1d67ac654816e",
+   "net": 87.22277061623173,
+   "n_fills": 142,
+   "n_orders": 1678
+  },
+  "glft/q4/0ms": {
+   "fills": "50bc6911d1d45484",
+   "orders": "c352693bccdb7d3c",
+   "equity": "3385220bd7781139",
+   "mids_after": "91b89bdbc8e95abb",
+   "net": 594.1331675478528,
+   "n_fills": 606,
+   "n_orders": 2175
+  },
+  "glft/q4/1ms": {
+   "fills": "4af02bf3e3171c08",
+   "orders": "3bc9cb973fa44bde",
+   "equity": "952fc2e6a08379c6",
+   "mids_after": "27d4eb0ba2b74237",
+   "net": 589.8231314672475,
+   "n_fills": 604,
+   "n_orders": 2174
+  },
+  "glft/q4/20ms_jitter": {
+   "fills": "0c70223ab29c4376",
+   "orders": "6319277ff03ec144",
+   "equity": "f94f25ccf7500df0",
+   "mids_after": "4423d1c261b4202f",
+   "net": 547.8066875887482,
+   "n_fills": 572,
+   "n_orders": 2067
+  },
+  "signal/q0/0ms": {
+   "fills": "e8f489299e925664",
+   "orders": "34f6a5b2ddb0ae32",
+   "equity": "829377e9037bf4e7",
+   "mids_after": "cf7c31a9fc6d738b",
+   "net": 310.49201429670103,
+   "n_fills": 453,
+   "n_orders": 1706
+  },
+  "signal/q0/1ms": {
+   "fills": "4d4f7e15cccfbdc4",
+   "orders": "63557f83ed081c91",
+   "equity": "136cc76b90c10f2e",
+   "mids_after": "0b13a3b50610ff23",
+   "net": 309.5501710597691,
+   "n_fills": 451,
+   "n_orders": 1703
+  },
+  "signal/q0/20ms_jitter": {
+   "fills": "8435b405fe4e418a",
+   "orders": "5e5f55a7c2346b93",
+   "equity": "cfe3ceda04c25f52",
+   "mids_after": "4d3446579214323a",
+   "net": 299.68627663835,
+   "n_fills": 449,
+   "n_orders": 1681
+  },
+  "signal/q1/0ms": {
+   "fills": "210492cce0a01569",
+   "orders": "317933c82fcd030a",
+   "equity": "64423ffb9f68a2ab",
+   "mids_after": "5e509067eb6d6208",
+   "net": 302.75982827383274,
+   "n_fills": 461,
+   "n_orders": 1694
+  },
+  "signal/q1/1ms": {
+   "fills": "7e830ac8a48af4c7",
+   "orders": "67ea823efa304868",
+   "equity": "88c43442dd36cce2",
+   "mids_after": "dd810e5d27e79fcd",
+   "net": 299.2120070106539,
+   "n_fills": 458,
+   "n_orders": 1690
+  },
+  "signal/q1/20ms_jitter": {
+   "fills": "ed8c0bac3ea1e897",
+   "orders": "79a469fac551b0bd",
+   "equity": "11ad5f0faaf9093a",
+   "mids_after": "96098b97c155e496",
+   "net": 284.8194222021755,
+   "n_fills": 440,
+   "n_orders": 1682
+  },
+  "signal/q2/0ms": {
+   "fills": "5062a1d46169abd2",
+   "orders": "0c3d695837a78ae9",
+   "equity": "a882300ce4771f18",
+   "mids_after": "933ba113c596f6eb",
+   "net": 248.01138221410673,
+   "n_fills": 471,
+   "n_orders": 1607
+  },
+  "signal/q2/1ms": {
+   "fills": "307c9087fa474c1a",
+   "orders": "15ef706fd0f4b443",
+   "equity": "3672d8635043110f",
+   "mids_after": "182e087b3716f743",
+   "net": 243.3198628342921,
+   "n_fills": 465,
+   "n_orders": 1587
+  },
+  "signal/q2/20ms_jitter": {
+   "fills": "004d86959c4d4221",
+   "orders": "f6a96c2d0869a5f6",
+   "equity": "c336e51a8fe5148d",
+   "mids_after": "c14630788eafe2ad",
+   "net": 229.22965101086365,
+   "n_fills": 469,
+   "n_orders": 1577
+  },
+  "signal/q3/0ms": {
+   "fills": "ab98e7c229a776b5",
+   "orders": "cf453ab89724d612",
+   "equity": "8884779be423fb77",
+   "mids_after": "95475c315d14f804",
+   "net": 201.77868514510766,
+   "n_fills": 335,
+   "n_orders": 1551
+  },
+  "signal/q3/1ms": {
+   "fills": "d35a245a74a7ddea",
+   "orders": "36506c1856bd48f8",
+   "equity": "925480740eb7101c",
+   "mids_after": "a91fa8f65480e719",
+   "net": 197.2455663056012,
+   "n_fills": 333,
+   "n_orders": 1570
+  },
+  "signal/q3/20ms_jitter": {
+   "fills": "abc0fed032031b6d",
+   "orders": "fb68165e1a37619f",
+   "equity": "ab4459ec499a1fc1",
+   "mids_after": "10d447f5e38044ed",
+   "net": 210.06291723006916,
+   "n_fills": 346,
+   "n_orders": 1613
+  },
+  "signal/q4/0ms": {
+   "fills": "9c1ea37a2916addb",
+   "orders": "a7d3914eea1e74db",
+   "equity": "3706dea93df8664c",
+   "mids_after": "de159be82d09132c",
+   "net": 1054.4638806218995,
+   "n_fills": 1277,
+   "n_orders": 2748
+  },
+  "signal/q4/1ms": {
+   "fills": "7aa92ac6305e4582",
+   "orders": "56decd74774c5787",
+   "equity": "5f6c24a278670dad",
+   "mids_after": "8482f99bf14c03b1",
+   "net": 1045.5490143213258,
+   "n_fills": 1265,
+   "n_orders": 2739
+  },
+  "signal/q4/20ms_jitter": {
+   "fills": "877aa0aa08ea1a63",
+   "orders": "faa89ddeb02d314c",
+   "equity": "12495ea4ad31d090",
+   "mids_after": "3d354d4a433f9aa3",
+   "net": 984.9598585654142,
+   "n_fills": 1195,
+   "n_orders": 2563
+  }
+ },
+ "experiments": {
+  "MM-2026-0031": {
+   "fills": "3c34504317095741",
+   "orders": "aecebafeb1bf7012",
+   "equity": "de11b00cb27d3721",
+   "mids_after": "1ab83e40c56c3608",
+   "net": 186.2210688532164,
+   "n_fills": 119,
+   "n_orders": 24875
+  },
+  "MM-2026-0032": {
+   "fills": "aa641d2e7b768f26",
+   "orders": "48eb0d934ccd26d6",
+   "equity": "4d1d414d49261acf",
+   "mids_after": "fbb4d97ea8fe102a",
+   "net": 112.47415629182706,
+   "n_fills": 39,
+   "n_orders": 9389
+  },
+  "MM-2026-0033": {
+   "fills": "522dd4195c3d376d",
+   "orders": "6f3879a8ee446fa5",
+   "equity": "54d993ce980d1186",
+   "mids_after": "32fac9e6607abca8",
+   "net": 199.9996077043072,
+   "n_fills": 45,
+   "n_orders": 8713
+  },
+  "MM-2026-0034": {
+   "fills": "4368d9a5c01773e6",
+   "orders": "3777b0a30e3ba901",
+   "equity": "93e1b47f309b1827",
+   "mids_after": "a2269305345ac9fa",
+   "net": -1227.7280523222685,
+   "n_fills": 558,
+   "n_orders": 9001
+  },
+  "MM-2026-0035": {
+   "fills": "82002a8940df0145",
+   "orders": "0bdb0746e814685e",
+   "equity": "7fcb90a587e762ee",
+   "mids_after": "02936eb77b5e62cf",
+   "net": -188.76345024615844,
+   "n_fills": 50,
+   "n_orders": 8869
+  },
+  "MM-2026-0036": {
+   "fills": "fca97c6f5e1f19cb",
+   "orders": "7ad4e78d35c460d1",
+   "equity": "a151f16ef0bca09d",
+   "mids_after": "3d59afa3202c19af",
+   "net": 100.04489603144923,
+   "n_fills": 50,
+   "n_orders": 14782
+  },
+  "MM-2026-0037": {
+   "fills": "4151bd53d45c5536",
+   "orders": "0edad669c7aef9f9",
+   "equity": "d9f47f838deb11fe",
+   "mids_after": "e95548a1ff53044e",
+   "net": 31.32143799641709,
+   "n_fills": 110,
+   "n_orders": 15871
+  },
+  "MM-2026-0038": {
+   "fills": "38bf3c0670c67127",
+   "orders": "ad68c32a8175a4a2",
+   "equity": "21296571675eb165",
+   "mids_after": "7524b0dbf0ca53b1",
+   "net": -124.72630039387904,
+   "n_fills": 67,
+   "n_orders": 7781
+  },
+  "MM-2026-0039": {
+   "fills": "74db324e39647046",
+   "orders": "ccdbb8fc489d012d",
+   "equity": "cbdb8d568ac1dd34",
+   "mids_after": "c281ddcede7809cb",
+   "net": 350.2666176958332,
+   "n_fills": 62,
+   "n_orders": 8763
+  },
+  "MM-2026-0040": {
+   "fills": "a4377f690e5902d6",
+   "orders": "0a9684b70c20a058",
+   "equity": "df643b3dafb2f0d9",
+   "mids_after": "96bb1ce43bb5cc9a",
+   "net": 192.97137363230877,
+   "n_fills": 280,
+   "n_orders": 10354
+  },
+  "MM-2026-0041": {
+   "fills": "949e3647257fd668",
+   "orders": "01bff16db8579470",
+   "equity": "c70511486641b89b",
+   "mids_after": "df62bb3f4026fce2",
+   "net": -17.96357759501801,
+   "n_fills": 92,
+   "n_orders": 10348
+  },
+  "MM-2026-0042": {
+   "fills": "d1bba993b02a0838",
+   "orders": "898b388b8a4c4211",
+   "equity": "7f712f0c4047339e",
+   "mids_after": "a2fd52dfd2c5e8a8",
+   "net": -36.72587550517384,
+   "n_fills": 81,
+   "n_orders": 9540
+  },
+  "MM-2026-0043": {
+   "fills": "348ffa009bf43c85",
+   "orders": "30e7db34658fde28",
+   "equity": "37bc17610019f44a",
+   "mids_after": "74219446fe0e7fb0",
+   "net": -1.4886413278790718,
+   "n_fills": 148,
+   "n_orders": 3739
+  },
+  "MM-2026-0044": {
+   "fills": "703dfcdf65cf6eca",
+   "orders": "64633eea93c2165c",
+   "equity": "0c019d4217cfc96c",
+   "mids_after": "0cfb3e3fe0fe9df7",
+   "net": -2.0469615658467335,
+   "n_fills": 69,
+   "n_orders": 1379
+  },
+  "MM-2026-0045": {
+   "fills": "7d7f83a7a688af5d",
+   "orders": "41dd1ed69a118f2b",
+   "equity": "678136de545c687b",
+   "mids_after": "52eb66a282b0c044",
+   "net": 8.615896444402523,
+   "n_fills": 359,
+   "n_orders": 713
+  },
+  "MM-2026-0046": {
+   "fills": "c5c4df0cc5fa146c",
+   "orders": "16276e54f2bbb089",
+   "equity": "b054e4b30e3a6441",
+   "mids_after": "06d8c5da57cefbe3",
+   "net": -17.443541816521876,
+   "n_fills": 215,
+   "n_orders": 1006
+  },
+  "MM-2026-0047": {
+   "fills": "1b5ad59cbca96caf",
+   "orders": "ad9da6b3fac9b8d5",
+   "equity": "0362f58517ea6e33",
+   "mids_after": "8dbbee18908658ea",
+   "net": -15.861215177576314,
+   "n_fills": 214,
+   "n_orders": 996
+  },
+  "MM-2026-0048": {
+   "fills": "c00a2773419456fd",
+   "orders": "0220d57df6016ed8",
+   "equity": "85a1fbb9c3fda09d",
+   "mids_after": "7db0ab1686642b3d",
+   "net": -7.611435081213553,
+   "n_fills": 67,
+   "n_orders": 1513
+  },
+  "MM-2026-0049": {
+   "fills": "58928a95cd79dd8e",
+   "orders": "56a2578e140f3070",
+   "equity": "dd921dc9cfb284dc",
+   "mids_after": "d8b30465cd1f9ddf",
+   "net": -0.6022171008055639,
+   "n_fills": 103,
+   "n_orders": 12641
+  },
+  "MM-2026-0050": {
+   "fills": "2bf46ad2281dc1d5",
+   "orders": "496b9a888e578116",
+   "equity": "5179e5f502ba0b42",
+   "mids_after": "e4b327bef1245d82",
+   "net": -7.4110766407975275,
+   "n_fills": 37,
+   "n_orders": 5477
+  },
+  "MM-2026-0051": {
+   "fills": "4f56c58f4958e6ea",
+   "orders": "18a51e5411c164b3",
+   "equity": "b6d1cd64d1872626",
+   "mids_after": "9f4f8c2796b60360",
+   "net": -55.810654298875455,
+   "n_fills": 537,
+   "n_orders": 1098
+  },
+  "MM-2026-0052": {
+   "fills": "34d6dfec5feec549",
+   "orders": "7e8caa4105085249",
+   "equity": "9b406fea2f3768cc",
+   "mids_after": "31a70b99bbc03df2",
+   "net": -23.940430788832195,
+   "n_fills": 190,
+   "n_orders": 1260
+  },
+  "MM-2026-0053": {
+   "fills": "46233fa5229137ab",
+   "orders": "9a03c66c5c708f91",
+   "equity": "c37eb20a5d390e3d",
+   "mids_after": "ceae4a401d5a7571",
+   "net": -46.97480622456523,
+   "n_fills": 193,
+   "n_orders": 1185
+  },
+  "MM-2026-0054": {
+   "fills": "a587fa9717353666",
+   "orders": "957241e5ef2025b3",
+   "equity": "3dc164721b085c7d",
+   "mids_after": "13499e48bd68521b",
+   "net": -3.0772898883076705,
+   "n_fills": 43,
+   "n_orders": 7311
+  },
+  "MM-2026-0055": {
+   "fills": "ad79f64596149238",
+   "orders": "57d7265993db723b",
+   "equity": "4b69b28117cd099f",
+   "mids_after": "2b2d27c99d07d249",
+   "net": 714.5757890220284,
+   "n_fills": 338,
+   "n_orders": 46586
+  },
+  "MM-2026-0056": {
+   "fills": "9866b7e7f0c8d829",
+   "orders": "7412b79d95fe8143",
+   "equity": "1d585b73660df42f",
+   "mids_after": "0626a45c978dcf90",
+   "net": 164.18320323253624,
+   "n_fills": 90,
+   "n_orders": 15598
+  },
+  "MM-2026-0057": {
+   "fills": "e2ec4536465ae8b2",
+   "orders": "49f9975f43ce1512",
+   "equity": "dfe78ca8bed4dc9f",
+   "mids_after": "8058c85b0a5c32a2",
+   "net": 3460.24097011106,
+   "n_fills": 583,
+   "n_orders": 25332
+  },
+  "MM-2026-0058": {
+   "fills": "573fa88e11b3db45",
+   "orders": "a175fc8f7a5881fa",
+   "equity": "165c468ac6e9b05d",
+   "mids_after": "e4c12cedc7932476",
+   "net": 157.53409887524805,
+   "n_fills": 37,
+   "n_orders": 27834
+  },
+  "MM-2026-0059": {
+   "fills": "ed01568d5d48b9cd",
+   "orders": "fae73737d115facb",
+   "equity": "62a3330c1b12c419",
+   "mids_after": "4cb39ee7acc00de4",
+   "net": 125.47124827984047,
+   "n_fills": 42,
+   "n_orders": 27846
+  },
+  "MM-2026-0060": {
+   "fills": "04c872ca1bbc357c",
+   "orders": "e6b131c74a4e8622",
+   "equity": "c70a9d028f0b42ff",
+   "mids_after": "9f2e4d81faec9557",
+   "net": 88.40757216588042,
+   "n_fills": 94,
+   "n_orders": 29879
+  },
+  "MM-2026-0061": {
+   "fills": "5d8be35e7ed023d5",
+   "orders": "c8d1639ec464670b",
+   "equity": "47a177d92a114c4d",
+   "mids_after": "2a10eddfe85746c1",
+   "net": -1.538829044961362,
+   "n_fills": 25,
+   "n_orders": 4461
+  },
+  "MM-2026-0062": {
+   "fills": "ea219f60cd6deb90",
+   "orders": "d962cd3a9aa66ffb",
+   "equity": "fd2ac0d9af288158",
+   "mids_after": "88c4617536d6c337",
+   "net": 0.6188659830080904,
+   "n_fills": 12,
+   "n_orders": 1413
+  },
+  "MM-2026-0063": {
+   "fills": "a0751e90ab50296c",
+   "orders": "826b4ec5e5c506a0",
+   "equity": "65e62f5f73d9ca73",
+   "mids_after": "1e3c41fe24706faa",
+   "net": -82.63955167226682,
+   "n_fills": 140,
+   "n_orders": 16426
+  },
+  "MM-2026-0064": {
+   "fills": "5f4cf38c7cdaa484",
+   "orders": "121a771637638b86",
+   "equity": "4763f5aa730f85c6",
+   "mids_after": "01031a13c8f03f25",
+   "net": -7.6411837989399825,
+   "n_fills": 19,
+   "n_orders": 16156
+  },
+  "MM-2026-0065": {
+   "fills": "08509b2e07b06c8c",
+   "orders": "9e18cd4212a461fd",
+   "equity": "f291c49797d80cf9",
+   "mids_after": "f90b8cf88ce8ef8e",
+   "net": -3.1447495196722848,
+   "n_fills": 3,
+   "n_orders": 784
+  },
+  "MM-2026-0066": {
+   "fills": "83d5d1d1d795e628",
+   "orders": "0b5eab7a5c9c4ed5",
+   "equity": "70a2bf0b54d7228f",
+   "mids_after": "a8c23414dfff8510",
+   "net": -5.548342626858791,
+   "n_fills": 4,
+   "n_orders": 1311
+  }
+ }
+}

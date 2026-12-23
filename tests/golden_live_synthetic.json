@@ -1,0 +1,194 @@
+{
+ "bitstamp": {
+  "BTCUSD": {
+   "tape": "a489dac0edac8299",
+   "events": 19694,
+   "quality": {
+    "messages": 18501,
+    "book_messages": 18431,
+    "trade_messages": 70,
+    "events": 19694,
+    "snapshots": 1,
+    "confirmed": 70
+   },
+   "fixed": {
+    "orders": "a3d2e82c2f3a6b7b",
+    "fills": "1be2b260d42b3356",
+    "n_orders": 473,
+    "n_fills": 74,
+    "position": -0.09592144,
+    "net": -20.98467119745452,
+    "status": "RUNNING",
+    "parts": {
+     "spread_capture": 0.0048717885,
+     "adverse_selection": -0.04449459480000001,
+     "inventory": 0.5385520312000001,
+     "slippage": 0.0,
+     "impact": -0.0,
+     "fees": -21.48360042235752,
+     "gross": 0.4989292249,
+     "net": -20.98467119745752
+    }
+   },
+   "inventory_aware": {
+    "orders": "b9e511606a4cc6fd",
+    "fills": "72f6f7d8a2edabff",
+    "n_orders": 447,
+    "n_fills": 46,
+    "position": 0.01143907,
+    "net": -13.255256158260572,
+    "status": "RUNNING",
+    "parts": {
+     "spread_capture": -0.0290766272,
+     "adverse_selection": -0.03594994765,
+     "inventory": 0.042218022550000005,
+     "slippage": 0.0,
+     "impact": -0.0,
+     "fees": -13.23244760596016,
+     "gross": -0.0228085523,
+     "net": -13.255256158260162
+    }
+   },
+   "signal": {
+    "orders": "f613422e5dffd964",
+    "fills": "3f44ae4b643c6fa1",
+    "n_orders": 307,
+    "n_fills": 31,
+    "position": 0.0,
+    "net": -13.304546244648487,
+    "status": "STOPPED",
+    "parts": {
+     "spread_capture": -0.03241115785,
+     "adverse_selection": -0.033711307350000004,
+     "inventory": 0.048999204300000015,
+     "slippage": -0.014271380200000001,
+     "impact": -0.00330759552431622,
+     "fees": -13.269844008024402,
+     "gross": -0.031394641099999995,
+     "net": -13.304546244648717
+    }
+   }
+  },
+  "ETHUSD": {
+   "tape": "aff7d2499bdbb3ce",
+   "events": 7975,
+   "quality": {
+    "messages": 6921,
+    "book_messages": 6761,
+    "trade_messages": 160,
+    "events": 7975,
+    "snapshots": 1,
+    "confirmed": 160
+   },
+   "fixed": {
+    "orders": "9b9e7c92a4010abc",
+    "fills": "3c80b7a6fd3f1b9f",
+    "n_orders": 221,
+    "n_fills": 66,
+    "position": 3.81143344,
+    "net": -22.582605169649316,
+    "status": "RUNNING",
+    "parts": {
+     "spread_capture": 0.17266583684999998,
+     "adverse_selection": -0.19833608439999997,
+     "inventory": -0.9870467463499999,
+     "slippage": 0.0,
+     "impact": -0.0,
+     "fees": -21.56988817575192,
+     "gross": -1.0127169938999998,
+     "net": -22.58260516965192
+    }
+   },
+   "inventory_aware": {
+    "orders": "53bb33e87488770d",
+    "fills": "51a2622894a960a5",
+    "n_orders": 230,
+    "n_fills": 77,
+    "position": -0.22726279,
+    "net": -23.163767902427903,
+    "status": "RUNNING",
+    "parts": {
+     "spread_capture": 0.06115932295,
+     "adverse_selection": -0.18086879085000002,
+     "inventory": -0.06932404009999998,
+     "slippage": 0.0,
+     "impact": -0.0,
+     "fees": -22.974734394428406,
+     "gross": -0.18903350800000002,
+     "net": -23.163767902428408
+    }
+   }
+  }
+ },
+ "binance": {
+  "BTCUSDT": {
+   "tape": "0196fe671ab29359",
+   "events": 5575,
+   "quality": {
+    "messages": 840,
+    "book_messages": 748,
+    "trade_messages": 92,
+    "events": 5575,
+    "snapshots": 1,
+    "confirmed": 92
+   },
+   "fixed": {
+    "orders": "b184da2126d02c84",
+    "fills": "baf6af704a2bb78d",
+    "n_orders": 216,
+    "n_fills": 72,
+    "position": -0.07102724,
+    "net": -20.55613321412462,
+    "status": "RUNNING",
+    "parts": {
+     "spread_capture": 0.0066044701999999995,
+     "adverse_selection": -0.24591562845,
+     "inventory": 0.3925479993499999,
+     "slippage": 0.0,
+     "impact": -0.0,
+     "fees": -20.70937005522488,
+     "gross": 0.15323684109999988,
+     "net": -20.55613321412488
+    }
+   },
+   "inventory_aware": {
+    "orders": "ca62e7348ce80e8c",
+    "fills": "f2888da50b6b8cf4",
+    "n_orders": 215,
+    "n_fills": 48,
+    "position": -0.02892056,
+    "net": -12.309141502508718,
+    "status": "RUNNING",
+    "parts": {
+     "spread_capture": -0.0349084749,
+     "adverse_selection": -0.16436973184999998,
+     "inventory": 0.011094355449999982,
+     "slippage": 0.0,
+     "impact": -0.0,
+     "fees": -12.120957651209041,
+     "gross": -0.18818385129999998,
+     "net": -12.309141502509041
+    }
+   },
+   "signal": {
+    "orders": "d6db37dbf30c919d",
+    "fills": "1ff17387e4ada26a",
+    "n_orders": 203,
+    "n_fills": 47,
+    "position": 0.0,
+    "net": -14.50626284283251,
+    "status": "STOPPED",
+    "parts": {
+     "spread_capture": -0.0687420306,
+     "adverse_selection": -0.13235278320000002,
+     "inventory": 0.03744069800000003,
+     "slippage": -0.033581021800000006,
+     "impact": -0.03241748336483636,
+     "fees": -14.27661022186768,
+     "gross": -0.1972351376,
+     "net": -14.506262842832516
+    }
+   }
+  }
+ }
+}
